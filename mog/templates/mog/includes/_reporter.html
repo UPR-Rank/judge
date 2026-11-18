@@ -1,0 +1,45 @@
+{% load i18n %}
+{# Feedback reporter: fixed button + native <dialog>. Posts to mog:feedback_create, which adds the success message and redirects to `next`. #}
+<div id="report-issues">
+    <a class="reporter-button" href="#reporter" data-toggle="tooltip" data-placement="top" title="{% trans 'Report' %}" aria-haspopup="dialog">
+        <span class="glyphicon glyphicon-exclamation-sign" aria-hidden="true"></span>
+        <span class="sr-only">{% trans 'Report' %}</span>
+    </a>
+    <dialog id="reporter" aria-labelledby="reporterModalLabel">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-reporter-close aria-label="{% trans 'Close' %}">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+                <h4 class="modal-title" id="reporterModalLabel">
+                    {% trans 'Contact us' %} (<small>{% trans 'bug, suggestions, etc' %}</small>)
+                </h4>
+            </div>
+            <div class="modal-body">
+                <form action="{% url 'mog:feedback_create' %}" method="post" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                    <div class="form-group">
+                        <label for="reporter-subject">{% trans 'Subject' %}</label>
+                        <input id="reporter-subject" name="subject" class="form-control" placeholder="{% trans 'Brief description' %}" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="reporter-description">{% trans 'Description' %}</label>
+                        <textarea id="reporter-description" name="description" class="form-control" rows="5" placeholder="{% trans 'Send us the error you found and how to reproduce it step by step. You can also send suggestions or anything else you want to share with us. Attach a screenshot to help us understand your request.' %}"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="reporter-screenshot">{% trans 'Screenshot' %}</label>
+                        <input id="reporter-screenshot" type="file" name="screenshot" class="btn btn-default" style="width: 100%" accept="image/*">
+                    </div>
+                    <div class="text-center">
+                        <button type="button" class="btn btn-default" data-reporter-close>{% trans 'Cancel' %}</button>
+                        <span>&nbsp;</span>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="glyphicon glyphicon-send"></i> {% trans 'Send' %}
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </dialog>
+</div>

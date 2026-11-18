@@ -110,7 +110,6 @@ INSTALLED_APPS = [
     "judging.apps.JudgingConfig",
     "mog.apps.MogConfig",
     "palantir.apps.PalantirConfig",
-    "frontend.apps.FrontendConfig",
     "django_registration",
     "social_django",
     "django.contrib.humanize",
