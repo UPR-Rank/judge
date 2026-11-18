@@ -43,8 +43,7 @@ services:
       dockerfile: docker/dev/dockerfile
     # command: tail -f /dev/null
     command: >
-      bash -c "npm start &
-               /opt/environ/bin/python3 manage.py migrate &&
+      bash -c "/opt/environ/bin/python3 manage.py migrate &&
                /opt/environ/bin/python3 manage.py runserver 0.0.0.0:8000"
     volumes:
       - ../..:/code

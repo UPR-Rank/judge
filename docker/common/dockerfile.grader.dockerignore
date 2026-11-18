@@ -6,7 +6,6 @@
 **/.claude
 **/__pycache__
 **/*.pyc
-**/node_modules
 **/.DS_Store
 docker/prod/grafana.env
 

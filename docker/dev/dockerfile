@@ -10,10 +10,6 @@ RUN apk upgrade && apk add bash gcompat python3 python3-dev postgresql-dev gcc m
 WORKDIR /code
 COPY . /code/
 
-# Install Node and npm, which are required to develop the frontend React app.
-RUN apk add nodejs npm && \
-	npm install
-
 # 0. Create the virtual environment and load it
 # 1. Upgrade pip and install all python dependencies.
 # 2. Create some folders that will be used by the web server.

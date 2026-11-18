@@ -410,3 +410,15 @@ form.filter * {
   border: 1px solid #ccc;
   border-radius: 4px;
 }
+/* Native <dialog> holding the reporter's Bootstrap 3 .modal-content */
+#reporter {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  width: 600px;
+  max-width: calc(100% - 20px);
+}
+
+#reporter::backdrop {
+  background: rgba(0, 0, 0, 0.5);
+}
