@@ -1,89 +1,50 @@
-{% extends 'mog/base.html' %}
+{% extends 'mog/base_ui.html' %}
 
-{% load security %}
-{% load filters %}
+{% load i18n %}
 
-{% block title %}{{ problem.title }} | Tests{% endblock %}
+{% block title %}{{ problem.title }} | {% trans 'Tests' %}{% endblock %}
 
-{% block main %}
-    <div class="row">
-        <div class="col-md-12 text-center">
-            <h1 class="title">Edit Test Cases</h1>
-            <h3 class="title">
-                <a href="{% url 'mog:problem' problem.id problem.slug %}">{{ problem.title }}</a>
-            </h3>
-        </div>
-
-        <form action="{% url 'mog:problem_tests' problem.id %}" method="post" enctype="multipart/form-data">
-            {% csrf_token %}
-
-            <div class="col-md-12">
-                <div class="row">
-                    <div class="col-md-6">
-                        <div class="well bckg-white">
-                            <small class="uniform-text uniform-medium">Sample Inputs</small>
-                            {% include 'mog/problem/_tests.html' with tests=sample_inputs folder='sample inputs' %}
-                            <input name="sample_inputs" type="file" multiple="multiple" value="">
-                        </div>
-                    </div>
-                    <div class="col-md-6">
-                        <div class="well bckg-white">
-                            <small class="uniform-text uniform-medium">Sample Outputs</small>
-                            {% include 'mog/problem/_tests.html' with tests=sample_outputs folder='sample outputs' %}
-                            <input name="sample_outputs" type="file" multiple="multiple" value="">
-                        </div>
-                    </div>
-                </div>
+{% block content %}
+    <p><a href="{% url 'mog:problem' problem.id problem.slug %}">{{ problem.title }}</a></p>
+    <h1 class="page-title">{% trans 'Edit Test Cases' %}</h1>
+    <div class="panels">
+        <section class="panel">
+            <h2>{% trans 'Sample Inputs' %}</h2>
+            {% include 'mog/problem/_tests.html' with tests=sample_inputs folder='sample inputs' %}
+            <div class="field">
+                <label for="id_sample_inputs">{% trans 'Add files' %}</label>
+                <input id="id_sample_inputs" name="sample_inputs" type="file" multiple form="tests-form">
             </div>
-
-            <div class="col-md-12">
-                <div class="row">
-                    <div class="col-md-6">
-                        <div class="well bckg-white">
-                            <small class="uniform-text uniform-medium">Inputs</small>
-                            {% include 'mog/problem/_tests.html' with tests=inputs folder='inputs' %}
-                            <input name="inputs" type="file" multiple="multiple" value="">
-                        </div>
-                    </div>
-                    <div class="col-md-6">
-                        <div class="well bckg-white">
-                            <small class="uniform-text uniform-medium">Outputs</small>
-                            {% include 'mog/problem/_tests.html' with tests=outputs folder='outputs' %}
-                            <input name="outputs" type="file" multiple="multiple" value="">
-                        </div>
-                    </div>
-                </div>
+        </section>
+        <section class="panel">
+            <h2>{% trans 'Sample Outputs' %}</h2>
+            {% include 'mog/problem/_tests.html' with tests=sample_outputs folder='sample outputs' %}
+            <div class="field">
+                <label for="id_sample_outputs">{% trans 'Add files' %}</label>
+                <input id="id_sample_outputs" name="sample_outputs" type="file" multiple form="tests-form">
             </div>
-
-            <div class="col-md-12">
-                <div class="pull-right">
-                    <a type="button" class="btn btn-default"
-                       href="{% url 'mog:problem' problem.id problem.slug %}">Cancel</a>
-                    <button type="submit" class="btn btn-primary">Submit</button>
-                </div>
+        </section>
+        <section class="panel">
+            <h2>{% trans 'Inputs' %}</h2>
+            {% include 'mog/problem/_tests.html' with tests=inputs folder='inputs' %}
+            <div class="field">
+                <label for="id_inputs">{% trans 'Add files' %}</label>
+                <input id="id_inputs" name="inputs" type="file" multiple form="tests-form">
             </div>
-        </form>
+        </section>
+        <section class="panel">
+            <h2>{% trans 'Outputs' %}</h2>
+            {% include 'mog/problem/_tests.html' with tests=outputs folder='outputs' %}
+            <div class="field">
+                <label for="id_outputs">{% trans 'Add files' %}</label>
+                <input id="id_outputs" name="outputs" type="file" multiple form="tests-form">
+            </div>
+        </section>
     </div>
-{% endblock %}
-
-{% block scripts %}
-    <script type="text/javascript">
-        $(document).ready(function() {
-            $('.remove-test').each(function() {
-                var button = $(this);
-                button.click(function() {
-                    var html = [
-                            '<form action="{% url "mog:remove_test" problem.id %}" method="post">',
-                            '    <input type="hidden" value="{{ csrf_token  }}" name="csrfmiddlewaretoken" />',
-                            '    <input type="hidden" value="' + button.data('test') + '" name="test" />',
-                            '    <input type="hidden" value="' + button.data('folder') + '" name="folder" />',
-                            '</form>'
-                    ];
-                    var form = $(html.join(''));
-                    button.append(form);
-                    form.submit();
-                });
-            });
-        });
-    </script>
+    {# Los campos de archivo apuntan aquí con form=: cada prueba tiene su propio formulario para borrarla y no se pueden anidar. #}
+    <form id="tests-form" action="{% url 'mog:problem_tests' problem.id %}" method="post" enctype="multipart/form-data" class="form-actions" data-wait="{% trans 'Working, please wait…' %}">
+        {% csrf_token %}
+        <a href="{% url 'mog:problem' problem.id problem.slug %}" class="btn btn-soft">{% trans 'Cancel' %}</a>
+        <button class="btn btn-cta">{% trans 'Upload' %}</button>
+    </form>
 {% endblock %}

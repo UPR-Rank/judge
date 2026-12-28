@@ -1,436 +1,109 @@
-{% extends 'mog/base.html' %}
+{% extends 'mog/contest/_base.html' %}
 
 {% load i18n %}
 {% load static %}
 
-{% block title %}{{ contest.name }} | {% trans 'Registration' %}{% endblock %}
+{% block tab_title %}{% trans 'Registration' %}{% endblock %}
 
-{% block styles %}
-    <link href="{% static 'mog/plugins/select2/css/select2.min.css' %}" rel="stylesheet"/>
-    <link href="{% static 'mog/plugins/jquery.tokeninput/css/token-input.css' %}" rel="stylesheet"/>
-    <link href="{% static 'mog/plugins/jquery.tokeninput/css/token-input-facebook.css' %}" rel="stylesheet"/>
-{% endblock %}
-
-{% block left %}
-    {% include 'mog/contest/_left.html' with contest=contest registration_active='active' %}
-{% endblock %}
-
-{% block content %}
-    <div class="row">
-        <div class="col-md-12">
-            <div class="row">
-                <div class="col-md-12">
-                    <h3 class="title margin-bottom-20">{% trans 'Registration' %}</h3>
+{% block tab %}
+    <h1 class="section-title">{% trans 'Registration' %}</h1>
+    <datalist id="groups"></datalist>
+    <div class="panels">
+        <section class="panel">
+            <h2>{% trans 'Register users' %}</h2>
+            <form action="{% url 'mog:contest_registration_multiple_register_user' contest.id %}" method="post" data-wait="{% trans 'Working, please wait…' %}">
+                {% csrf_token %}
+                <input type="hidden" name="next" value="{% url 'mog:contest_registration' contest.id %}">
+                <div class="field">
+                    <label for="user-members">{% trans 'Users' %}</label>
+                    <input id="user-members" name="user-members" data-tokens="{% url 'mog:users_json' %}">
+                    <div class="help">{% trans 'Search by username, first name or last name' %}</div>
                 </div>
-                {% block loading %}
-                    <div class="col-md-12">
-                        {% include 'mog/contest/_loading.html' %}
-                    </div>
-                {% endblock %}
-                <div class="col-md-12">
-                    <div class="row">
-                        <div class="col-sm-12 {% if contest.allow_teams %}col-lg-6{% endif %}">
-                            <div class="well bckg-white">
-                                <h5 class="well-title">{% trans 'Register users' %}</h3>
-                                <form action="{% url 'mog:contest_registration_multiple_register_user' contest.id %}" method="post" class="show-loading-after-submit">
-                                    {% csrf_token %}
-                                    <input type="hidden" name="next" value="{% url 'mog:contest_registration' contest.id %}"/>
-                                    <div class="form-group">
-                                        <label for="user-group" class="">{% trans 'Group' %}</label>
-                                        <select class="select2 team-import" name="user-group" style="width: 100%;">
-                                            <option value="{{ contest.group|default_if_none:'' }}">
-                                                {{ contest.group|default_if_none:'-----' }}
-                                            </option>
-                                        </select>
-                                        <small class="form-help-text">By default it will use [{% if contest.group %} {{ contest.group }} {% else %} None {% endif %}]</small>
-                                    </div>
-                                    <div class="form-group">
-                                        <label for="user-members" class="">{% trans 'Users' %}</label>
-                                        <input id="user-members" name="user-members" class="form-control">
-                                        <small class="form-help-text">You can find user by: <i>username, firstname and lastname</i></small>
-                                    </div>
-                                    <div class="row">
-                                        <div class="col-md-5 col-md-offset-7">
-                                            <button class="btn btn-primary btn-block form-control" type="submit">{% trans 'Register Users' %}</button>
-                                        </div>
-                                    </div>
-                                </form>
-                            </div>
-                        </div>
-                        {% if contest.allow_teams %}
-                            <div class="col-sm-12 col-lg-6">
-                                <div class="well bckg-white">
-                                    <h5 class="well-title">{% trans 'Register teams' %}</h3>
-                                    <form action="{% url 'mog:contest_registration_multiple_register_team' contest.id %}" method="post" class="show-loading-after-submit">
-                                        {% csrf_token %}
-                                        <input type="hidden" name="next" value="{% url 'mog:contest_registration' contest.id %}"/>
-                                        <div class="form-group">
-                                            <label for="team-group" class="">{% trans 'Group' %}</label>
-                                            <select class="select2 team-import" name="team-group" style="width: 100%;">
-                                                <option value="{{ contest.group|default_if_none:'' }}">
-                                                    {{ contest.group|default_if_none:'-----' }}
-                                                </option>
-                                            </select>
-                                            <small class="form-help-text">By default it will use [{% if contest.group %} {{ contest.group }} {% else %} None {% endif %}]</small>
-                                        </div>
-                                        <div class="form-group">
-                                            <label for="team-members" class="">{% trans 'Teams' %}</label>
-                                            <input id="team-members" name="team-members" class="form-control">
-                                            <small class="form-help-text">You can find team by: <i>name, description, and institution</i></small>
-                                        </div>
-                                        <div class="row">
-                                            <div class="col-md-5 col-md-offset-7">
-                                                <button class="btn btn-primary btn-block form-control" type="submit">{% trans 'Register Teams' %}</button>
-                                            </div>
-                                        </div>
-                                    </form>
-                                </div>
-                            </div>
-                        {% endif %}
-                    </div>
+                {% include 'mog/contest/_group_field.html' with key='user' name='user-group' value=contest.group %}
+                <button class="btn btn-cta">{% trans 'Register users' %}</button>
+            </form>
+        </section>
+        {% if contest.allow_teams %}
+        <section class="panel">
+            <h2>{% trans 'Register teams' %}</h2>
+            <form action="{% url 'mog:contest_registration_multiple_register_team' contest.id %}" method="post" data-wait="{% trans 'Working, please wait…' %}">
+                {% csrf_token %}
+                <input type="hidden" name="next" value="{% url 'mog:contest_registration' contest.id %}">
+                <div class="field">
+                    <label for="team-members">{% trans 'Teams' %}</label>
+                    <input id="team-members" name="team-members" data-tokens="{% url 'mog:teams_json' %}">
+                    <div class="help">{% trans 'Search by name, description or institution' %}</div>
                 </div>
-                <div class="col-md-12">
-                    <form action="{% url 'mog:contest_registration_multiple_unregister' contest.id %}" method="POST" id="unregister-selected-form" class="form-edit-selected margin-bottom-20 margin-left-10 pull-right">
-                        {% csrf_token %}
-                        <input type="hidden" name="next" value="{% url 'mog:contest_registration' contest.id %}"/>
-                        <input type="hidden" id="instances-unregister-selected" name="instances-unregister-selected" class="form-input-instances-selected"/>
-                        <button class="btn btn-sm" type="submit">{% trans 'Unregister all selected' %}</button>
-                    </form>
-                    <form action="{% url 'mog:contest_registration_multiple_disable' contest.id %}" method="POST" id="disable-selected-form" class="form-edit-selected margin-bottom-20 margin-left-10 pull-right">
-                        {% csrf_token %}
-                        <input type="hidden" name="next" value="{% url 'mog:contest_registration' contest.id %}"/>
-                        <input type="hidden" id="instances-disable-selected" name="instances-disable-selected" class="form-input-instances-selected"/>
-                        <button class="btn btn-sm" type="submit">{% trans 'Disable all selected' %}</button>
-                    </form>
-                    <form action="{% url 'mog:contest_registration_multiple_enable' contest.id %}" method="POST" id="enable-selected-form" class="form-edit-selected margin-bottom-20 margin-left-10 pull-right">
-                        {% csrf_token %}
-                        <input type="hidden" name="next" value="{% url 'mog:contest_registration' contest.id %}"/>
-                        <input type="hidden" id="instances-enable-selected" name="instances-enable-selected" class="form-input-instances-selected"/>
-                        <button class="btn btn-sm" type="submit">{% trans 'Enable all selected' %}</button>
-                    </form>
-                    {% include 'mog/contest/_edit_group_modal.html' with contest=contest %}
-                    <div class="margin-bottom-20 margin-left-10 pull-right">
-                        <button class="btn btn-sm" data-toggle="modal" data-target="#edit-group-selected-{{ contest.id }}">{% trans 'Edit Group all selected' %}</button>
-                    </div>
-                </div>
-                <div class="col-md-12">
-                    <table class="table table-bordered table-striped">
-                        <thead>
-                        <tr>
-                            <th class="text-center cell-small"></th>
-                            <th class="text-center cell-medium" style="width: 70%;">{% trans "User/Team" %}</th>
-                            <th class="text-center cell-small">{% trans 'Submissions' %}</th>
-                            <th class="text-center cell-small">{% trans 'Status' %}</th>
-                            <th class="text-center cell-small" style="width: 30%;">{% trans "Group" %}</th>
-                            <th class="text-center cell-small">{% trans "Action" %}</th>
-                        </tr>
-                        </thead>
-                        <tbody>
-                        {% for instance in instances %}
-                            <tr class="text-center">
-                                <td>
-                                    <input id="select" class="instance-select" data-instance-pk="{{ instance.pk }}" type="checkbox">
-                                </td>
-                                <td>
-                                    <div class="instance-info" data-instance-pk="{{ instance.pk }}">
-                                        <div class="instance-info-last-login"></div>
-                                        {% if instance.team %}
-                                            <div class="instance-info-team">
-                                                <div class="instance-info-name">
-                                                    {% if instance.team.institution.name %}
-                                                        <a
-                                                            style="text-decoration:none; color: black;"
-                                                            data-html="true"
-                                                            data-toggle="tooltip"
-                                                            title=""
-                                                            data-placement="right"
-                                                            data-original-title="{{instance.team.institution.name}}">
-                                                                <strong>{{ instance.team.name }}</strong>
-                                                        </a>
-                                                    {% else %}
-                                                        <strong>{{ instance.team.name }}</strong>
-                                                    {% endif %}
-                                                </div>
-                                                <div class="instance-info-team-profiles"></div>
-                                            </div>
-                                        {% else %}
-                                            <div class="instance-info-user">
-                                                <strong>
-                                                    <a class="user" style="color: black;">{{ instance.user.username }}</a>
-                                                </strong>
-                                            </div>
-                                        {% endif %}
-                                    </div>
-                                </td>
-                                <td>
-                                    {% if instance.team %}
-                                    <a href="{% url 'mog:contest_submissions' contest.id %}?username={{ instance.team.name }}" target="_blank" class="no-underline">
-                                        {{ instance.submissions.count }}
-                                    </a>
-                                    {% else %}
-                                    <a href="{% url 'mog:contest_submissions' contest.id %}?username={{ instance.user.username }}" target="_blank" class="no-underline">
-                                        {{ instance.submissions.count }}
-                                    </a>
-                                    {% endif %}
-                                </td>
-                                <td>
-                                    {% if instance.is_active %}
-                                    {% trans 'Enabled' %}
-                                    {% else %}
-                                    {% trans 'Disabled' %}
-                                    {% endif %}
-                                </td>
-                                <td>
-                                    {{ instance.group|default_if_none:'-----' }}
-                                </td>
-                                <td>
-                                    <div class="instance-action" data-instance-pk="{{ instance.pk }}">
-                                        {% if instance.team %}
-                                        <div>
-                                            {% include 'mog/contest/_edit_instance_team_modal.html' with instance=instance %}
-                                            <button class="btn btn-sm btn-default button-action" data-toggle="modal" data-target="#edit-instance-{{ instance.id }}">{% trans 'Edit' %}</button>
-                                        </div>
-                                        {% else %}
-                                        <div>
-                                            {% include 'mog/contest/_edit_instance_user_modal.html' with instance=instance %}
-                                            <button class="btn btn-sm btn-default button-action" data-toggle="modal" data-target="#edit-instance-{{ instance.id }}">{% trans 'Edit' %}</button>
-                                        </div>
-                                        {% endif %}
-                                        <form action="{% url 'mog:contest_remove_instance' instance.id %}" method="post" class="show-loading-after-submit-confirm">
-                                            {% csrf_token %}
-                                            <input type="hidden" name="next"
-                                                   value="{% url 'mog:contest_registration' contest.id %}"/>
-                                            <input type="submit" class="btn btn-sm button-action btn-default"
-                                                   value="{% trans 'Unregister' %}"/>
-                                        </form>
-                                    </div>
-                                </td>
-                            </tr>
-                        {% endfor %}
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-        </div>
+                {% include 'mog/contest/_group_field.html' with key='team' name='team-group' value=contest.group %}
+                <button class="btn btn-cta">{% trans 'Register teams' %}</button>
+            </form>
+        </section>
+        {% endif %}
     </div>
+
+    {% if instances %}
+        <div class="filters" id="bulk">
+            <span class="muted" role="status"><b data-count>0</b> {% trans 'selected' %}</span>
+            <button type="button" class="btn btn-soft" data-dialog="bulk-group" disabled>{% trans 'Edit Group' %}</button>
+            <button type="button" class="btn btn-soft" data-dialog="bulk-enable" disabled>{% trans 'Enable' %}</button>
+            <button type="button" class="btn btn-soft" data-dialog="bulk-disable" disabled>{% trans 'Disable' %}</button>
+            <button type="button" class="btn btn-soft" data-dialog="bulk-unregister" disabled>{% trans 'Unregister' %}</button>
+        </div>
+        <div class="table-wrap">
+            <table class="data" id="instances" data-info="{% url 'mog:contest_instances_info' contest.pk %}" data-groups="{% url 'mog:api_instance_group_list' %}" data-institutions="{% url 'mog:api_institution_list' %}" data-login="{% trans 'Last login' %}" data-never="{% trans 'Never logged in' %}">
+                <thead>
+                    <tr>
+                        <th scope="col"><input type="checkbox" data-all aria-label="{% trans 'Select all' %}"></th>
+                        <th scope="col">{% trans 'User/Team' %}</th>
+                        <th scope="col">{% trans 'Group' %}</th>
+                        <th scope="col">{% trans 'Status' %}</th>
+                        <th scope="col" class="num">{% trans 'Submissions' %}</th>
+                        <th scope="col"><span class="visually-hidden">{% trans 'Actions' %}</span></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for instance in instances %}
+                        {% firstof instance.team.name instance.user.username as name %}
+                        <tr>
+                            <td><input type="checkbox" value="{{ instance.pk }}" aria-label="{% trans 'Select' %} {{ name }}"></td>
+                            <td>
+                                {% if instance.team %}<b>{{ name }}</b>{% if instance.team.institution %} <small class="muted">{{ instance.team.institution.name }}</small>{% endif %}{% else %}{% include 'mog/user/_link.html' with user=instance.user %}{% endif %}
+                                <small class="d-block muted" data-instance="{{ instance.pk }}"></small>
+                            </td>
+                            <td>{{ instance.group|default_if_none:'–' }}</td>
+                            <td>{% if instance.is_active %}{% trans 'Enabled' %}{% else %}{% trans 'Disabled' %}{% endif %}</td>
+                            <td class="num"><a href="{% url 'mog:contest_submissions' contest.id %}?username={{ name|urlencode }}">{{ instance.submissions.count }}</a></td>
+                            <td class="text-nowrap">
+                                <button type="button" class="btn btn-soft" data-dialog="edit-instance-{{ instance.id }}" aria-label="{% trans 'Edit' %} {{ name }}">{% trans 'Edit' %}</button>
+                                <button type="button" class="btn btn-soft" data-dialog="remove-instance-{{ instance.id }}" aria-label="{% trans 'Unregister' %} {{ name }}">{% trans 'Unregister' %}</button>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        {% trans 'Unregister' as button %}{% trans 'Are you sure you want to unregister this participant?' as text %}
+        {% for instance in instances %}
+            {% include 'mog/contest/_edit_instance.html' %}
+            {% firstof instance.team.name instance.user.username as name %}
+            {% url 'mog:contest_remove_instance' instance.id as action %}
+            {% with instance_id=instance.id|stringformat:'d' %}{% include 'mog/includes/_confirm.html' with id='remove-instance-'|add:instance_id title=name danger=True next=request.path %}{% endwith %}
+        {% endfor %}
+        {% url 'mog:contest_registration_multiple_edit_group' contest.id as action %}{% trans 'Edit Group' as title %}{% trans 'The group of all the selected participants will change.' as text %}
+        {% include 'mog/includes/_confirm.html' with id='bulk-group' button=title field='instances-group-selected' value='' next=request.path extra='mog/contest/_edit_group.html' %}
+        {% url 'mog:contest_registration_multiple_enable' contest.id as action %}{% trans 'Enable all selected' as title %}{% trans 'They will be able to submit to this contest.' as text %}
+        {% include 'mog/includes/_confirm.html' with id='bulk-enable' button=title field='instances-enable-selected' value='' next=request.path %}
+        {% url 'mog:contest_registration_multiple_disable' contest.id as action %}{% trans 'Disable all selected' as title %}{% trans 'They will not be able to submit to this contest.' as text %}
+        {% include 'mog/includes/_confirm.html' with id='bulk-disable' button=title field='instances-disable-selected' value='' next=request.path %}
+        {% url 'mog:contest_registration_multiple_unregister' contest.id as action %}{% trans 'Unregister all selected' as title %}{% trans 'Their registration in this contest will be removed.' as text %}
+        {% include 'mog/includes/_confirm.html' with id='bulk-unregister' button=title field='instances-unregister-selected' value='' next=request.path danger=True %}
+    {% else %}
+        <p class="empty">{% trans 'No one registered for this contest!' %}</p>
+    {% endif %}
 {% endblock %}
 
 {% block scripts %}
-
-    <script>
-        $(document).ready(function() {
-            $('.show-loading-after-submit').each(function(id, el) {
-                $(el).on('submit', function(e) {
-                    if(confirm("Are you sure you want to import these Users/Teams?")) {
-                        $('#loading-on-submit').css('display', 'block');
-                    }
-                    else {
-                        e.preventDefault();
-                    }
-                });
-            });
-            $('.show-loading-after-submit-confirm').each(function(id, el) {
-                $(el).on('submit', function(e) {
-                    if(confirm("Are you sure you want to do this opearation?")) {
-                        $('#loading-on-submit').css('display', 'block');
-                    }
-                    else {
-                        e.preventDefault();
-                    }
-                });
-            });
-            $('.show-loading-after-submit-no-confirm').each(function(id, el) {
-                $(el).on('submit', function(e) {
-                    $('#loading-on-submit').css('display', 'block');
-                });
-            });
-        });
-    </script>
-
-    <script src="{% static 'mog/plugins/select2/js/select2.full.min.js' %}"></script>
-
-    <script>
-        $(document).ready(function () {
-            $('.select2.team-import, .select2.selected-group, .select2.contest-instance-group').select2({
-                tags: true,
-                closeOnSelect: true,
-                ajax: {
-                    url: "{% url 'mog:api_instance_group_list' %}",
-                    dataType: 'json',
-                    processResults: function (response, params) {
-                        return {
-                            results: response.data.map(function (group) {
-                                return {
-                                    id: group, text: group
-                                }
-                            })
-                        }
-                    }
-                }
-            });
-        });
-    </script>
-
-    <script>
-        $(document).ready(function () {
-            $('.select2.contest-instance-institution').select2({
-                tags: true,
-                closeOnSelect: true,
-                ajax: {
-                    url: "{% url 'mog:api_institution_list' %}",
-                    dataType: 'json',
-                    processResults: function (response, params) {
-                        return {
-                            results: response.data.map(function (institution) {
-                                return {
-                                    id: institution.id, text: institution.name
-                                }
-                            })
-                        }
-                    }
-                }
-            });
-        });
-    </script>
-
-    <script type="text/javascript" src="{% static 'mog/plugins/jquery.tokeninput/js/jquery.tokeninput.min.js' %}"></script>
-
-    <script type="text/javascript">
-        $(document).ready(function () {
-            $('#user-members').tokenInput('{% url "mog:users_json" %}', {
-                theme: 'facebook',
-                noResultsText: 'No user found!',
-                searchingText: 'Searching...',
-                deleteText: "&#x2603;",
-                propertyToSearch: "username",
-                preventDuplicates: true,
-                zindex: 11001,
-                resultsFormatter: function(item){
-                    var html = [
-                            '<li>',
-                            '    <img src="' + item.url + '" height="25px" width="25px" />',
-                            '    <div style="display: inline-block; padding-left: 10px;">',
-                            '        <div>',
-                            '            <div class="username">',
-                            '                ' + item.username,
-                            '            </div>',
-                            '            <div class="full_name">',
-                            '                ' + item.first_name + ' ' + item.last_name,
-                            '            </div>',
-                            '        </div>',
-                            '    </div>',
-                            '</li>'
-                    ];
-                    return html.join('');
-                },
-                tokenFormatter: function(item) {
-                    return '<li><p>' + item.username + '</p></li>';
-                }
-            });
-            $('#team-members').tokenInput('{% url "mog:teams_json" %}', {
-                theme: 'facebook',
-                noResultsText: 'No team found!',
-                searchingText: 'Searching...',
-                deleteText: "&#x2603;",
-                propertyToSearch: "name",
-                preventDuplicates: true,
-                zindex: 11001,
-                resultsFormatter: function(item){
-                    var html = [
-                            '<li>',
-                            '    <div style="display: inline-block; padding-left: 10px;">',
-                            '        <div>',
-                            '            <div class="user">',
-                            '                ' + item.name,
-                            '            </div>',
-                            '            <div class="description">',
-                            '                ' + item.description,
-                            '            </div>',
-                            '            <div class="institution">',
-                            '                ' + item.institution + ' (' + item.country + ')',
-                            '            </div>',
-                            '        </div>',
-                            '    </div>',
-                            '</li>'
-                    ];
-                    return html.join('');
-                },
-                tokenFormatter: function(item) {
-                    return '<li><p>' + item.name + '</p></li>';
-                }
-            });
-        });
-    </script>
-
-    <script type="text/javascript">
-        $(document).ready(function () {
-            $.ajax({
-                type: "GET",
-                url: "{% url 'mog:contest_instances_info' contest.pk %}",
-                context: this,
-                success: function (response) {
-                    const data = response.data;
-                    $('.instance-info').each(function() {
-                        const instance_pk = $(this).data('instance-pk');
-                        const instance = data[instance_pk];
-                        const {team, user} = instance;
-                        const $last_login = $(this).find('.instance-info-last-login');
-                        let last_login = '<i title="Never logged in" class="glyphicon glyphicon-warning-sign not-logged"></i>';
-                        if(team) {
-                            if(team.last_login) {
-                                last_login = '<i title="Last login: ' + team.last_login + '" class="glyphicon glyphicon-flash logged"></i>';
-                            }
-                            $last_login.prepend(last_login);
-                            const $teamProfiles = $(this).find('.instance-info-team-profiles')
-                            const profiles = [];
-                            for(const profile of team.profiles) {
-                                $teamProfiles.append('<strong><a class="user" href="/user/' + profile.id + '" style="color: ' + profile.rating_color + ';">' + profile.username + '</a></strong>');
-                            }
-                        }
-                        else if (user) {
-                            if(user.last_login)
-                                last_login = '<i title="Last login: ' + user.last_login + '" class="glyphicon glyphicon-flash logged"></i>';
-                            $last_login.prepend(last_login);
-                            const $user = $(this).find('.instance-info-user a.user')
-                            $user.css("color", user.rating_color).attr("href", "/user/" + user.id);
-                        }
-                    });
-                }
-            });
-        });
-    </script>
-    
-    <script type="text/javascript">
-        $(document).ready(function () {
-            $(".form-edit-selected").on('submit', function(e) {
-                if(confirm("Are you sure you want to do this bulk opearation?")) {
-                    $('#loading-on-submit').css('display', 'block');
-                    const instances_selected = [];
-                    $(".instance-select").each(function() {
-                        const instance_pk = $(this).data("instance-pk");
-                        const checked = $(this).is(':checked');
-                        if(checked) {
-                            instances_selected.push(instance_pk);
-                        }
-                    });
-                    $('.form-input-instances-selected').val(instances_selected.join(','));
-                }
-                else {
-                    e.preventDefault();
-                }
-            });
-
-            $("#edit-group-selected-form").on('submit', function(e) {
-                const instances_selected = [];
-                $(".instance-select").each(function() {
-                    const instance_pk = $(this).data("instance-pk");
-                    const checked = $(this).is(':checked');
-                    if(checked) {
-                        instances_selected.push(instance_pk);
-                    }
-                });
-                $('#instances-group-selected').val(instances_selected.join(','));
-            });
-        });
-    </script>
+    {% include 'mog/includes/_tokens.html' %}
+    <script src="{% static 'mog/js/registration.js' %}"></script>
 {% endblock %}

@@ -1,16 +1,18 @@
-<table class="table table-bordered table-striped">
-    <tbody>
+{% load i18n %}
+{% if tests %}
+    <ul class="files">
         {% for test in tests %}
-            <tr>
-                <td>
-                    <a target="_blank" href="{% url 'mog:view_test' problem.id %}?folder={{ folder }}&test={{ test }}" class="btn btn-link">{{ test }}</a>
-                </td>
-                <td class="text-center">
-                    <a href="#" class="btn btn-link remove-test" data-test="{{ test }}" data-folder="{{ folder }}">Remove</a>
-                </td>
-            </tr>
-        {% empty %}
-            <tr><td colspan="3">No tests!</td></tr>
+            <li>
+                <a href="{% url 'mog:view_test' problem.id %}?folder={{ folder|urlencode }}&amp;test={{ test|urlencode }}" target="_blank">{{ test }}</a>
+                <form action="{% url 'mog:remove_test' problem.id %}" method="post" data-confirm="{% trans 'Remove' %} {{ folder }}/{{ test }}?">
+                    {% csrf_token %}
+                    <input type="hidden" name="folder" value="{{ folder }}">
+                    <input type="hidden" name="test" value="{{ test }}">
+                    <button class="icon-btn" aria-label="{% trans 'Remove' %} {{ test }}" title="{% trans 'Remove' %}"><svg class="icon" aria-hidden="true"><use href="#i-cross"/></svg></button>
+                </form>
+            </li>
         {% endfor %}
-    </tbody>
-</table>
+    </ul>
+{% else %}
+    <p class="muted">{% trans 'No tests!' %}</p>
+{% endif %}
