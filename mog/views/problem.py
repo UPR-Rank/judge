@@ -8,9 +8,13 @@ from django.utils.decorators import method_decorator
 from django.views import View, generic
 from django.views.decorators.http import require_http_methods
 
-from api.models import Contest, Problem, Tag, Checker
+from api.models import Checker, Compiler, Contest, Problem, Tag
 from mog.forms import ProblemForm
-from mog.gating import is_admin_or_judge_for_problem, user_is_admin
+from mog.gating import (
+    contest_actions_are_blocked_for_user,
+    is_admin_or_judge_for_problem,
+    user_is_admin,
+)
 from mog.samples import (
     get_tests,
     handle_remove_test,
@@ -21,6 +25,7 @@ from mog.model_helpers.contest import (
     can_create_problem_in_contest,
     get_all_contests_a_user_can_create_problems_in,
 )
+from mog.model_helpers.problem import add_stats, add_user_status, solved_submissions
 
 
 @login_required
@@ -72,6 +77,54 @@ def view_test(request, problem_id):
     )
 
 
+def problem_context(request, problem):
+    """Everything the problem page needs: statement, editor and own submissions."""
+    si_folder, so_folder = "sample inputs", "sample outputs"
+    si = [
+        test_content(problem, si_folder, test) for test in get_tests(problem, si_folder)
+    ]
+    so = [
+        test_content(problem, so_folder, test) for test in get_tests(problem, so_folder)
+    ]
+    contest, user = problem.contest, request.user
+    siblings = list(contest.get_problems)
+    add_user_status(siblings, user)
+    add_stats([problem])
+    index = siblings.index(problem)
+
+    submissions = []
+    clock = contest if contest.is_running else None
+    if user.is_authenticated:
+        submissions = (
+            problem.submissions.filter(user=user)
+            .select_related("result", "compiler", "instance__contest", "user")
+            .order_by("-pk")[:20]
+        )
+        instance = contest.registration(user)
+        if instance and instance.is_running:
+            clock = instance
+
+    return {
+        "problem": problem,
+        "samples": list(zip(si, so)),
+        "siblings": siblings,
+        "previous": siblings[index - 1] if index else None,
+        "next_problem": siblings[index + 1] if index + 1 < len(siblings) else None,
+        "compilers": Compiler.objects.filter(active=True).order_by("name"),
+        "problem_compilers": [
+            {
+                "name": compiler.name,
+                "time": problem.time_limit_for_compiler(compiler),
+                "memory": problem.memory_limit_for_compiler(compiler),
+            }
+            for compiler in problem.compilers.order_by("name")
+        ],
+        "submissions": submissions,
+        "clock": clock,
+        "blocked": contest_actions_are_blocked_for_user(contest, user),
+    }
+
+
 def problem(request, problem_id, slug):
     problem = get_object_or_404(Problem, pk=problem_id)
     if not problem.contest.can_be_seen_by(request.user):
@@ -80,16 +133,7 @@ def problem(request, problem_id, slug):
         return redirect(
             "mog:problem", problem_id=problem_id, slug=problem.slug, permanent=True
         )
-    si_folder, so_folder = "sample inputs", "sample outputs"
-    si = [
-        test_content(problem, si_folder, test) for test in get_tests(problem, si_folder)
-    ]
-    so = [
-        test_content(problem, so_folder, test) for test in get_tests(problem, so_folder)
-    ]
-    return render(
-        request, "mog/problem/detail.html", {"problem": problem, "samples": zip(si, so)}
-    )
+    return render(request, "mog/problem/detail.html", problem_context(request, problem))
 
 
 class ProblemTestsView(View):
@@ -192,62 +236,67 @@ class ProblemListView(generic.ListView):
     paginate_by = 30
     template_name = "mog/problem/index.html"
 
-    def get_queryset(self):
-        q, tag, sort_name, sort_mode = (
-            self.request.GET.get("q"),
-            self.request.GET.get("tag"),
-            self.request.GET.get("sort"),
-            self.request.GET.get("mode"),
-        )
-
-        tag = Tag.objects.filter(name=tag).first()
-
-        if tag:
-            problems = tag.get_visible_problems(user_is_admin(self.request.user))
-        else:
-            problems = Problem.get_visible_problems(user_is_admin(self.request.user))
-
-        problems = problems.select_related("contest")
-
-        if q:
-            problems = problems.filter(title__icontains=q)
-
-        sort_name = sort_name if sort_name in ["points"] else None
-
-        order_by = []
-
-        if sort_name:
-            if sort_mode == "asc":
-                order_by.append(sort_name)
-            elif sort_mode == "desc":
-                order_by.append("-" + sort_name)
-
-        order_by.append("-contest__start_date")
-        order_by.append("position")
-
-        problems = problems.order_by(*order_by)
-
-        if not user_is_admin(self.request.user):
+    def visible_problems(self):
+        """Problems this user may list, before any search or filter."""
+        admin = user_is_admin(self.request.user)
+        problems = Problem.get_visible_problems(admin).all()
+        if not admin:
             problems = problems.filter(contest__start_date__lte=timezone.now())
-
         return problems
 
+    def get_queryset(self):
+        params, user = self.request.GET, self.request.user
+        problems = self.visible_problems().select_related("contest")
+
+        tag = Tag.objects.filter(name=params.get("tag")).first()
+        if tag:
+            problems = problems.filter(tags=tag)
+
+        if params.get("q"):
+            problems = problems.filter(title__icontains=params["q"])
+
+        status = params.get("status")
+        if user.is_authenticated and status in ["solved", "attempted", "todo"]:
+            solved = solved_submissions(user).values("problem")
+            tried = user.submissions.values("problem")
+            if status == "solved":
+                problems = problems.filter(id__in=solved)
+            elif status == "attempted":
+                problems = problems.filter(id__in=tried).exclude(id__in=solved)
+            else:
+                problems = problems.exclude(id__in=tried)
+
+        order_by = ["-contest__start_date", "position"]
+        if params.get("sort") == "points" and params.get("mode") in ["asc", "desc"]:
+            order_by.insert(0, "points" if params["mode"] == "asc" else "-points")
+        return problems.order_by(*order_by)
+
     def get_context_data(self, **kwargs):
-        context = super(ProblemListView, self).get_context_data(**kwargs)
-        query = {}
-        if "q" in self.request.GET:
-            query["q"] = self.request.GET["q"]
-        if "tag" in self.request.GET:
-            query["tag"] = self.request.GET["tag"]
+        context = super().get_context_data(**kwargs)
+        user, visible = self.request.user, self.visible_problems()
+        problems = list(context["problem_list"])
+        add_user_status(problems, user)
+        add_stats(problems)
+        context["problem_list"] = problems
 
-        sort = self.request.GET["sort"] if "sort" in self.request.GET else None
-        mode = self.request.GET["mode"] if "mode" in self.request.GET else None
-
-        if sort in ["points"] and mode in ["asc", "desc"]:
-            query["sort"] = sort
-            query["mode"] = mode
-
-        context["query"] = query
+        context["query"] = {
+            key: self.request.GET[key]
+            for key in ["q", "tag", "status", "sort", "mode"]
+            if self.request.GET.get(key)
+        }
+        context["tags"] = (
+            Tag.objects.filter(problems__in=visible)
+            .annotate(num_problems=Count("problems"))
+            .order_by("-num_problems", "name")
+        )
+        context["num_visible"] = visible.count()
+        if user.is_authenticated:
+            context["num_solved"] = visible.filter(
+                id__in=solved_submissions(user).values("problem")
+            ).count()
+        running, coming, _ = Contest.get_all_contests(user)
+        context["running_contests"] = running[:5]
+        context["coming_contests"] = coming[:5]
         return context
 
 

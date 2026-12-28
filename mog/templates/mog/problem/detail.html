@@ -1,4 +1,4 @@
-{% extends 'mog/base.html' %}
+{% extends 'mog/base_ui.html' %}
 
 {% load static %}
 {% load security %}
@@ -6,233 +6,255 @@
 {% load i18n %}
 
 {% block title %}{{ problem.title }}{% endblock %}
-
-{% block left %}
-    {% include 'mog/contest/_left.html' with contest=problem.contest %}
-{% endblock %}
+{% block body_class %}workspace-page{% endblock %}
 
 {% block styles %}
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/simplemde/latest/simplemde.min.css">
-
-    <style>
-        .test-case-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-
-        .test-case-header > button {
-            font-size: 10px;
-        }
-    </style>
+    <link rel="stylesheet" href="{% static 'mog/plugins/codemirror/lib/codemirror.css' %}">
+    {% if user.profile.theme %}<link rel="stylesheet" href="{% static user|theme_url %}">{% endif %}
+    <link rel="stylesheet" href="{% static 'mog/css/problem.css' %}">
 {% endblock %}
 
-{% block content %}
-    <div class="row">
-        <div class="row text-center">
-            <div class="col-md-12">
-                <h3 class="title">{{ problem.letter }} - {{ problem.title }}</h3>
-            </div>
+{% block header %}
+    <header class="topbar ws-top">
+        <nav aria-label="{% trans 'Problem list' %}">
+            <a class="brand" href="{% url 'mog:problems' %}" aria-label="UPR Rank: {% trans 'Problems' %}">{% include 'mog/includes/_logo.html' %}</a>
+            <button type="button" class="icon-btn wide" data-bs-toggle="offcanvas" data-bs-target="#siblings" aria-controls="siblings" aria-label="{% trans 'Problem list' %}">
+                <svg class="icon" aria-hidden="true"><use href="#i-list"/></svg><span class="d-none d-lg-inline">{% trans 'Problem list' %}</span>
+            </button>
+            {% if previous %}<a class="icon-btn" href="{% url 'mog:problem' previous.id previous.slug %}" aria-label="{% trans 'Previous problem' %}: {{ previous.title }}" title="{{ previous.full_title }}"><svg class="icon" aria-hidden="true"><use href="#i-left"/></svg></a>{% endif %}
+            {% if next_problem %}<a class="icon-btn" href="{% url 'mog:problem' next_problem.id next_problem.slug %}" aria-label="{% trans 'Next problem' %}: {{ next_problem.title }}" title="{{ next_problem.full_title }}"><svg class="icon" aria-hidden="true"><use href="#i-right"/></svg></a>{% endif %}
+        </nav>
+        <div class="ws-submit">
+            {% if not user.is_authenticated %}
+                <a class="btn btn-cta" href="{% url 'auth_login' %}?next={{ request.path|urlencode }}">{% trans 'Login to submit' %}</a>
+            {% elif blocked %}
+                <span class="muted">{% trans 'Submissions are closed' %}</span>
+            {% else %}
+                <button type="submit" form="submit-form" class="btn btn-cta" title="Ctrl + Enter"><svg class="icon" aria-hidden="true"><use href="#i-send"/></svg>Submit</button>
+            {% endif %}
+        </div>
+        <div class="tools">
+            {% if clock %}<span class="clock d-none d-md-inline-flex" title="{% trans 'Time left' %}"><svg class="icon" aria-hidden="true"><use href="#i-clock"/></svg><span class="visually-hidden">{% trans 'Time left' %}:</span><span data-countdown="{{ clock.remaining_time.total_seconds|floatformat:'0u' }}">{{ clock.remaining_time|format_seconds }}</span></span>{% endif %}
+            {% include 'mog/includes/_header_tools.html' %}
+        </div>
+    </header>
+{% endblock %}
 
+{% block body %}
+<main id="main" class="ws" tabindex="-1" data-view="{{ view }}">
+    <section class="panel ws-left" aria-label="{% trans 'Problem' %}">
+        <div class="panel-tabs">
+            <div class="nav" role="tablist" aria-label="{% trans 'Problem' %}">
+                <button type="button" role="tab" id="t-description" class="active" data-bs-toggle="tab" data-bs-target="#description" aria-controls="description" aria-selected="true"><svg class="icon" aria-hidden="true"><use href="#i-file"/></svg>{% trans 'Description' %}</button>
+                <button type="button" role="tab" id="t-code" class="d-lg-none" data-bs-toggle="tab" data-bs-target="#code" aria-controls="code" aria-selected="false" tabindex="-1"><svg class="icon" aria-hidden="true"><use href="#i-code"/></svg>{% trans 'Code' %}</button>
+                <button type="button" role="tab" id="t-submissions" data-bs-toggle="tab" data-bs-target="#submissions" aria-controls="submissions" aria-selected="false" tabindex="-1"><svg class="icon" aria-hidden="true"><use href="#i-history"/></svg>{% trans 'Submissions' %}</button>
+            </div>
             {% if user|can_edit_problem:problem %}
-                <div class="col-md-10 col-md-offset-1">
-                    <div class="col-md-3">
-                        <a href="{% url 'mog:problem_edit' problem.id %}" class="no-underline">
-                            <i class="glyphicon glyphicon-pencil"></i> {% trans 'Edit problem' %}
-                        </a>
-                    </div>
-                    <div class="col-md-3">
-                        <a href="{% url 'mog:problem_tests' problem.id %}" target="_blank" class="no-underline">
-                            <i class="glyphicon glyphicon-list"></i> {% trans 'Edit tests' %}
-                        </a>
-                    </div>
-                    <div class="col-md-3">
-                        <a href="{% url 'mog:problem_checker' problem.id %}" target="_blank" class="no-underline">
-                            <i class="glyphicon glyphicon-ok"></i> {% trans 'Edit checker' %}
-                        </a>
-                    </div>
-                    {% if user|is_admin %}
-                    <div class="col-md-3">
-                        <a href="#" data-toggle="modal" data-target="#remove-problem-{{ problem.id }}" class="no-underline text-danger">
-                            <i class="glyphicon glyphicon-remove"></i> {% trans 'Remove problem' %}
-                        </a>
-                    </div>
-                    {% endif %}
+                <div class="dropdown">
+                    <button type="button" class="icon-btn" data-bs-toggle="dropdown" aria-expanded="false" aria-label="{% trans 'Manage problem' %}" title="{% trans 'Manage problem' %}"><svg class="icon" aria-hidden="true"><use href="#i-gear"/></svg></button>
+                    <ul class="dropdown-menu dropdown-menu-end">
+                        <li><a class="dropdown-item" href="{% url 'mog:problem_edit' problem.id %}">{% trans 'Edit problem' %}</a></li>
+                        <li><a class="dropdown-item" href="{% url 'mog:problem_tests' problem.id %}">{% trans 'Edit tests' %}</a></li>
+                        <li><a class="dropdown-item" href="{% url 'mog:problem_checker' problem.id %}">{% trans 'Edit checker' %}</a></li>
+                        {% if user|is_admin %}<li><button type="button" class="dropdown-item text-wa" data-dialog="remove-problem">{% trans 'Remove problem' %}…</button></li>{% endif %}
+                    </ul>
                 </div>
             {% endif %}
-
-            <div class="col-md-12">
-                <h5><b>{% trans 'Languages' %}:</b> {{ problem.languages_by_relevance|join:', ' }}</h5>
-                <h5>
-                    <b>{% trans 'Time & Memory limits' %}:</b> 
-                    <a href="#" data-html="true" data-toggle="tooltip" title="{{ problem.compilers2str }}" data-placement="right">(details)</a>
-                </h5>
-            </div>
-
-            <div class="col-md-12 margin-bottom-10">
-                <ul class="nav nav-pills nav-justified">
-                    <li role="presentation">
-                        <a href="{% url 'mog:contest_submissions' problem.contest_id %}?problem={{ problem.title }}">{% trans 'All submissions' %}</a>
-                    </li>
-                    <li role="presentation">
-                        <a href="{% url 'mog:contest_submissions' problem.contest_id %}?problem={{ problem.title }}&result={{ 'accepted'|result_by_name }}">
-                            {% trans 'Accepted submissions' %}
-                        </a>
-                    </li>
-                    {% if user.is_authenticated %}
-                        <li role="presentation">
-                            <a href="{% url 'mog:contest_submissions' problem.contest_id %}?problem={{ problem.title }}&username={{ user.username }}">
-                                {% trans 'My submissions' %}
-                            </a>
-                        </li>
-                    {% endif %}
-                    <li role="presentation"><a href="{% url 'mog:submit' problem.id %}">{% trans 'Submit' %}</a></li>
-                </ul>
-            </div>
         </div>
 
-        <div id="body" class="col-md-12">
-            {% if problem.is_html %}
-            <p>{{ problem.body|safe }}</p>
-            {% else %}
-            <div class="markdown-view-container">
-                <textarea class="markdown-view">{{ problem.body }}</textarea>
+        <article class="tab-pane active statement" id="description" role="tabpanel" aria-labelledby="t-description" tabindex="0">
+            <div class="title-row">
+                <h1>{{ problem.id }}. {{ problem.title }}</h1>
+                {% if problem.user_status == 'solved' %}<span class="solved">{% trans 'Solved' %} <svg class="icon" aria-hidden="true"><use href="#i-check"/></svg></span>{% endif %}
             </div>
+            <ul class="chips">
+                <li><a class="chip" href="{% url 'mog:contest_problems' problem.contest_id %}" title="{{ problem.contest.name }}">{{ problem.contest.code }} · {{ problem.letter }}</a></li>
+                <li class="chip">{{ problem.points }} {% trans 'points' %}</li>
+                <li class="chip">{{ problem.time_limit }} s</li>
+                <li class="chip">{{ problem.memory_limit }} MiB</li>
+                {% if clock %}<li class="chip d-md-none">{% trans 'Time left' %}: <span data-countdown="{{ clock.remaining_time.total_seconds|floatformat:'0u' }}">{{ clock.remaining_time|format_seconds }}</span></li>{% endif %}
+            </ul>
+
+            {% include 'mog/problem/_text.html' with text=problem.body %}
+            {% if problem.input %}<h2>{% trans 'Input' %}</h2>{% include 'mog/problem/_text.html' with text=problem.input %}{% endif %}
+            {% if problem.output %}<h2>{% trans 'Output' %}</h2>{% include 'mog/problem/_text.html' with text=problem.output %}{% endif %}
+
+            {% for si, so in samples %}
+                <h2>{% trans 'Example' %} {{ forloop.counter }}</h2>
+                {% include 'mog/problem/_sample.html' %}
+            {% endfor %}
+
+            {% if problem.hints %}<h2>{% trans 'Notes' %}</h2>{% include 'mog/problem/_text.html' with text=problem.hints %}{% endif %}
+
+            <dl class="facts">
+                <div><dt>{% trans 'Accepted' %}</dt><dd>{{ problem.accepted }}</dd></div>
+                <div><dt>{% trans 'Submissions' %}</dt><dd>{{ problem.total }}</dd></div>
+                <div><dt>{% trans 'Acceptance' %}</dt><dd>{% if problem.acceptance is None %}–{% else %}{{ problem.acceptance|floatformat:1 }}%{% endif %}</dd></div>
+            </dl>
+
+            {% if user|can_see_tags and problem.tags.all %}
+                <details>
+                    <summary>{% trans 'Topics' %}</summary>
+                    <ul class="chips">{% for tag in problem.tags.all %}<li><a class="chip" href="{% url 'mog:problems' %}?tag={{ tag.name|urlencode }}">{{ tag.name }}</a></li>{% endfor %}</ul>
+                </details>
             {% endif %}
-        </div>
+            <details>
+                <summary>{% trans 'Languages and limits' %}</summary>
+                <table class="plain">
+                    <thead><tr><th scope="col">{% trans 'Language' %}</th><th scope="col" class="num">{% trans 'Time' %}</th><th scope="col" class="num">{% trans 'Memory' %}</th></tr></thead>
+                    <tbody>{% for c in problem_compilers %}<tr><td>{{ c.name }}</td><td class="num">{{ c.time }} s</td><td class="num">{{ c.memory }} MiB</td></tr>{% endfor %}</tbody>
+                </table>
+            </details>
+        </article>
 
-        <div id="input" class="col-md-12">
-            <h4 class="text-center">{% trans 'Input' %}</h4>
-            {% if problem.is_html %}
-            <p>{{ problem.input|safe }}</p>
-            {% else %}
-            <div class="markdown-view-container">
-                <textarea class="markdown-view">{{ problem.input }}</textarea>
-            </div>
-            {% endif %}
-        </div>
-
-        <div id="output" class="col-md-12">
-            <h4 class="text-center">{% trans 'Output' %}</h4>
-            {% if problem.is_html %}
-            <p>{{ problem.output|safe }}</p>
-            {% else %}
-            <div class="markdown-view-container">
-                <textarea class="markdown-view">{{ problem.output }}</textarea>
-            </div>
-            {% endif %}
-        </div>
-
-        <div id="tests" class="col-md-12">
-            <h4 class="text-center">{% trans 'Sample test(s)' %}</h4>
-
-            <div class="sample-tests">
-                {% for si, so in samples %}
-                    <div class="sample-test">
-                        <div class="input">
-                            <div class="title test-case-header">
-                                {% trans 'Input' %}
-                                <button
-                                    type="button"
-                                    class="btn btn-default btn-sm pull-right"
-                                    onclick="copyContent(this, '{{ si | escapejs }}')">
-                                    {% trans 'Copy' %}
-                                </button>
-                            </div>
-                            <div class="pre"><span class="text">{{ si }}</span></div>
-                            <div class="overflow-message">
-                                --- {% trans 'Showing first 30 lines (click "Copy" to get full content)' %} ---
-                            </div>
-                        </div>
-                        <div class="output">
-                            <div class="title test-case-header">
-                                {% trans 'Output' %}
-                                <button
-                                    type="button"
-                                    class="btn btn-default btn-sm pull-right"
-                                    onclick="copyContent(this, '{{ so | escapejs }}')">
-                                    {% trans 'Copy' %}
-                                </button>
-                            </div>
-                            <div class="pre"><span class="text">{{ so }}</span></div>
-                            <div class="overflow-message">
-                                --- {% trans 'Showing first 30 lines (click "Copy" to get full content)' %} ---
-                            </div>
-                        </div>
-                    </div>
-                {% endfor %}
-            </div>
-        </div>
-
-        {% if problem.hints %}
-            <div id="hints" class="col-md-12">
-                <h4 class="text-center">{% trans 'Notes' %}</h4>
-                {% if problem.is_html %}
-                {{ problem.hints|safe }}
+        <div class="tab-pane" id="submissions" role="tabpanel" aria-labelledby="t-submissions" tabindex="0">
+            <div data-live="list">
+                {% if submissions %}
+                    <table class="plain rows">
+                        <caption class="visually-hidden">{% trans 'My submissions' %}</caption>
+                        <thead><tr><th scope="col">{% trans 'Result' %}</th><th scope="col">{% trans 'Language' %}</th><th scope="col" class="num">{% trans 'Time' %}</th><th scope="col" class="num">{% trans 'Date' %}</th></tr></thead>
+                        <tbody>
+                            {% for submission in submissions %}
+                                <tr>
+                                    <td>
+                                        <a class="verdict verdict-{% if user|can_see_details_of:submission %}{{ submission.result|verdict_class }}{% else %}secret{% endif %}" href="{% url 'mog:submission' submission.id %}">{% if user|can_see_details_of:submission %}{{ submission.result.name }}{% else %}{% trans 'Hidden result' %}{% endif %}</a>
+                                    </td>
+                                    <td>{{ submission.compiler.name }}</td>
+                                    <td class="num">{% if user|can_see_details_of:submission and submission.result|verdict_class != 'pending' %}{{ submission.execution_time }} ms{% else %}–{% endif %}</td>
+                                    <td class="num muted">{{ submission.date|date:'d/m/Y H:i' }}</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
                 {% else %}
-                <div class="markdown-view-container">
-                    <textarea class="markdown-view">{{ problem.hints }}</textarea>
-                </div>
+                    <p class="empty">{% if user.is_authenticated %}{% trans 'You have not submitted this problem yet.' %}{% else %}{% trans 'Login to see your submissions.' %}{% endif %}</p>
                 {% endif %}
             </div>
-        {% endif %}
-    </div>
+            <p class="more-links">
+                <a href="{% url 'mog:contest_submissions' problem.contest_id %}?problem={{ problem.title|urlencode }}">{% trans 'All submissions' %}</a>
+                <a href="{% url 'mog:contest_submissions' problem.contest_id %}?problem={{ problem.title|urlencode }}&amp;result={{ 'accepted'|result_by_name }}">{% trans 'Accepted submissions' %}</a>
+            </p>
+        </div>
+    </section>
 
-    {% if user|is_admin %}
-        <div class="modal fade" id="remove-problem-{{ problem.id }}" tabindex="-1" role="dialog"
-             aria-labelledby="myModalLabel">
-            <div class="modal-dialog" role="document">
-                <div class="modal-content">
-                    <div class="modal-header">
-                        <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span
-                                aria-hidden="true">&times;</span></button>
-                        <h4 class="modal-title" id="myModalLabel">
-                            {% trans 'Delete Problem' %}
-                        </h4>
-                    </div>
-                    <div class="modal-body">
-                        <p class="text-justify">
-                            {% trans 'If you remove this problem all submissions related with it will be removed too.' %}
-                        </p>
-                        <p class="text-center">
-                            <span class="glyphicon glyphicon-warning-sign"
-                                  style="color: orange; font-size: 50px; font-weight: normal;"></span>
-                        </p>
-                    </div>
-                    <div class="modal-footer">
-                        <form action="{% url 'mog:problem_remove' problem.id %}" method="post">
-                            {% csrf_token %}
-                            <button type="button" class="btn btn-default" data-dismiss="modal">{% trans 'No' %}</button>
-                            <button type="submit" class="btn btn-primary">{% trans 'Yes' %}</button>
-                        </form>
-                    </div>
+    <div class="split split-x" role="separator" tabindex="0" aria-orientation="vertical" aria-label="{% trans 'Width of the statement' %}" aria-valuemin="25" aria-valuemax="75" aria-valuenow="50" data-split="--left"></div>
+
+    <div class="tab-pane ws-right" id="code">
+        <form class="panel ws-editor" id="submit-form" action="{% url 'mog:submit' problem.id %}" method="post" aria-label="{% trans 'Code' %}">
+            {% csrf_token %}
+            <input type="hidden" name="problem" value="{{ problem.id }}">
+            <div class="panel-tabs"><span class="panel-title"><svg class="icon" aria-hidden="true"><use href="#i-code"/></svg>{% trans 'Code' %}</span></div>
+            <div class="ed-bar">
+                <label class="visually-hidden" for="compiler">{% trans 'Language' %}</label>
+                <select id="compiler" name="compiler">
+                    {% for compiler in compilers %}
+                        <option value="{{ compiler.id }}" data-mime="{{ compiler|compiler_mime }}" {% if user.profile.compiler_id == compiler.id %}selected{% endif %}>{{ compiler.name }}</option>
+                    {% endfor %}
+                </select>
+                <label class="icon-btn ms-auto" title="{% trans 'Load a file' %}">
+                    <svg class="icon" aria-hidden="true"><use href="#i-upload"/></svg>
+                    <span class="visually-hidden">{% trans 'Load a file' %}</span>
+                    <input type="file" id="source-file" class="visually-hidden">
+                </label>
+            </div>
+            <textarea id="source" name="source" aria-label="{% trans 'Source code' %}" data-theme="{% firstof user.profile.theme 'upr' %}" data-draft="draft:{{ user.id|default:'0' }}:{{ problem.id }}:" spellcheck="false"></textarea>
+            <div class="ed-status">
+                <span id="draft-state" data-saved="{% trans 'Draft saved' %}"></span>
+                <span class="d-none d-md-inline"><kbd>Ctrl</kbd> <kbd>Enter</kbd> Submit · <kbd>Esc</kbd> <kbd>Tab</kbd> {% trans 'leaves the editor' %}</span>
+                <span id="cursor" data-label="{% trans 'Ln %l, Col %c' %}"></span>
+            </div>
+        </form>
+
+        <div class="split split-y" role="separator" tabindex="0" aria-orientation="horizontal" aria-label="{% trans 'Height of the editor' %}" aria-valuemin="25" aria-valuemax="80" aria-valuenow="65" data-split="--top"></div>
+
+        <section class="panel ws-console" aria-label="{% trans 'Examples and result' %}">
+            <div class="panel-tabs">
+                <div class="nav" role="tablist" aria-label="{% trans 'Examples and result' %}">
+                    <button type="button" role="tab" id="t-samples" class="active" data-bs-toggle="tab" data-bs-target="#samples" aria-controls="samples" aria-selected="true"><svg class="icon" aria-hidden="true"><use href="#i-test"/></svg>{% trans 'Examples' %}</button>
+                    <button type="button" role="tab" id="t-result" data-bs-toggle="tab" data-bs-target="#result" aria-controls="result" aria-selected="false" tabindex="-1"><svg class="icon" aria-hidden="true"><use href="#i-send"/></svg>{% trans 'Result' %}</button>
                 </div>
             </div>
-        </div>
-    {% endif %}
+            <div class="tab-pane active" id="samples" role="tabpanel" aria-labelledby="t-samples" tabindex="0">
+                {% if samples %}
+                    <div class="nav cases" role="tablist" aria-label="{% trans 'Examples' %}">
+                        {% for si, so in samples %}<button type="button" role="tab" id="t-case-{{ forloop.counter }}" class="{% if forloop.first %}active{% endif %}" data-bs-toggle="tab" data-bs-target="#case-{{ forloop.counter }}" aria-controls="case-{{ forloop.counter }}" aria-selected="{{ forloop.first|yesno:'true,false' }}" {% if not forloop.first %}tabindex="-1"{% endif %}>{% trans 'Example' %} {{ forloop.counter }}</button>{% endfor %}
+                    </div>
+                    {% for si, so in samples %}<div class="tab-pane {% if forloop.first %}active{% endif %}" id="case-{{ forloop.counter }}" role="tabpanel" aria-labelledby="t-case-{{ forloop.counter }}">{% include 'mog/problem/_sample.html' %}</div>{% endfor %}
+                {% else %}
+                    <p class="empty">{% trans 'This problem has no examples.' %}</p>
+                {% endif %}
+            </div>
+            <div class="tab-pane" id="result" role="tabpanel" aria-labelledby="t-result" tabindex="0">
+                <div data-live="result" role="status">
+                    {% with submission=submissions.0 %}
+                        {% if not submission %}
+                            <p class="empty">{% trans 'Submit your code to see the result here.' %}</p>
+                        {% elif not user|can_see_details_of:submission %}
+                            <p class="big">{% trans 'Hidden result' %}</p>
+                            <p class="muted">{% trans 'Results stay hidden during the last minutes of the contest.' %}</p>
+                        {% else %}
+                            <p class="big verdict verdict-{{ submission.result|verdict_class }}">{{ submission.result.name }}</p>
+                            {% if submission.result|verdict_class == 'pending' %}
+                                <p class="muted" data-pending>{% trans 'In the queue. This page updates by itself.' %}</p>
+                            {% else %}
+                                <p class="muted">{{ submission.compiler.name }} · {{ submission.execution_time }} ms</p>
+                            {% endif %}
+                            <p><a href="{% url 'mog:submission' submission.id %}">{% blocktrans with id=submission.id %}Submission {{ id }}{% endblocktrans %}</a></p>
+                        {% endif %}
+                    {% endwith %}
+                </div>
+            </div>
+        </section>
+    </div>
+</main>
+
+<div class="offcanvas offcanvas-start" id="siblings" tabindex="-1" aria-labelledby="siblings-title">
+    <div class="offcanvas-header">
+        <h2 class="offcanvas-title" id="siblings-title"><a href="{% url 'mog:contest_problems' problem.contest_id %}">{{ problem.contest.name }}</a></h2>
+        <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="{% trans 'Close' %}"></button>
+    </div>
+    <div class="offcanvas-body">
+        <table class="problems">
+            <thead><tr><th scope="col"><span class="visually-hidden">{% trans 'Status' %}</span></th><th scope="col"><span class="visually-hidden">{% trans 'Title' %}</span></th><th scope="col"><span class="visually-hidden">{% trans 'Points' %}</span></th></tr></thead>
+            <tbody>
+                {% for p in siblings %}
+                    <tr {% if p == problem %}class="current"{% endif %}>
+                        <td>{% include 'mog/problem/_status.html' with status=p.user_status %}</td>
+                        <td class="name"><a href="{% url 'mog:problem' p.id p.slug %}" {% if p == problem %}aria-current="page"{% endif %}>{{ p.full_title }}</a></td>
+                        <td class="num">{{ p.points }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% if user|is_admin %}
+    <dialog id="remove-problem" class="dialog" aria-labelledby="remove-title">
+        <h2 id="remove-title">{% trans 'Delete Problem' %}</h2>
+        <p>{% trans 'If you remove this problem all submissions related with it will be removed too.' %}</p>
+        <form action="{% url 'mog:problem_remove' problem.id %}" method="post">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-soft" formmethod="dialog" autofocus>{% trans 'Cancel' %}</button>
+            <button type="submit" class="btn btn-danger">{% trans 'Remove problem' %}</button>
+        </form>
+    </dialog>
+{% endif %}
 {% endblock %}
 
 {% block scripts %}
-    <script src="https://cdn.jsdelivr.net/simplemde/latest/simplemde.min.js"></script>
-
-    <script>
-        function copyContent(el, content) {
-            navigator.clipboard.writeText(content);
-            el.innerText = el.innerText.replace('✓', '') + '✓';
-            setTimeout(() => {
-                el.innerText = el.innerText.replace('✓', '');
-            }, 5000);
-        }
-    </script>
-
-    <script>
-        document.querySelectorAll('.sample-test .input, .sample-test .output').forEach(container => {
-            const pre = container.querySelector('.text');
-            if (pre.textContent.split('\n').length > 30) {
-                container.classList.add('has-overflow');
-            }
-        });
-    </script>
-
-    {% include 'mog/includes/mathjax' %}
+    {% if not problem.is_html %}<script src="{% static 'mog/vendor/marked-12.0.2/marked.min.js' %}"></script>{% endif %}
+    <script src="{% static 'mog/plugins/codemirror/lib/codemirror.js' %}"></script>
+    <script src="{% static 'mog/plugins/codemirror/addon/edit/matchbrackets.js' %}"></script>
+    <script src="{% static 'mog/plugins/codemirror/addon/edit/closebrackets.js' %}"></script>
+    <script src="{% static 'mog/plugins/codemirror/addon/selection/active-line.js' %}"></script>
+    <script src="{% static 'mog/plugins/codemirror/mode/clike/clike.js' %}"></script>
+    <script src="{% static 'mog/plugins/codemirror/mode/pascal/pascal.js' %}"></script>
+    <script src="{% static 'mog/plugins/codemirror/mode/python/python.js' %}"></script>
+    <script src="{% static 'mog/plugins/codemirror/mode/mllike/mllike.js' %}"></script>
+    <script src="{% static 'mog/plugins/codemirror/mode/sql/sql.js' %}"></script>
+    <script src="{% static 'mog/plugins/codemirror/mode/gas/gas.js' %}"></script>
+    <script src="{% static 'mog/plugins/codemirror/mode/javascript/javascript.js' %}"></script>
+    <script src="{% static 'mog/plugins/codemirror/mode/haskell/haskell.js' %}"></script>
+    <script src="{% static 'mog/js/problem.js' %}" data-mathjax="{% static 'mog/plugins/MathJax/MathJax.js' %}"></script>
 {% endblock %}

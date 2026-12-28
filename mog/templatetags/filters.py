@@ -1,5 +1,3 @@
-import urllib
-
 from django import forms, template
 from django.conf import settings
 from django.core.cache import cache
@@ -109,6 +107,7 @@ modes = {
     "cpp": ("clike", "text/x-c++src"),
     "csharp": ("clike", "text/x-csharp"),
     "java": ("clike", "text/x-java"),
+    "kotlin": ("clike", "text/x-kotlin"),
     "javascript": ("javascript", "text/javascript"),
     "pascal": ("pascal", "text/x-pascal"),
     "python": ("python", "text/x-python"),
@@ -135,6 +134,26 @@ def compiler_mode(compiler):
     return modes.get(compiler.language.lower(), ("default", "default"))[0]
 
 
+VERDICT_CLASSES = {
+    "accepted": "ac",
+    "wrong answer": "wa",
+    "disqualified": "wa",
+    "time limit exceeded": "tle",
+    "idleness limit exceeded": "tle",
+    "memory limit exceeded": "mle",
+    "runtime error": "re",
+    "pending": "pending",
+    "running": "pending",
+    "compiling": "pending",
+}
+
+
+@register.filter()
+def verdict_class(result):
+    """Suffix of the `verdict-*` CSS class; also tells when grading is not over."""
+    return VERDICT_CLASSES.get(result.name.lower(), "ce")
+
+
 @register.filter()
 def theme_name(user):
     if hasattr(user, "profile"):
@@ -147,18 +166,6 @@ def theme_url(user):
     if hasattr(user, "profile"):
         return "mog/plugins/codemirror/theme/%s.css" % user.profile.theme
     return None
-
-
-@register.filter()
-def user_problem_status(problem, user):
-    # TODO: Maybe pass this query to the model with the
-    # purpose of add cache ?
-    if user.is_authenticated:
-        submissions = problem.submissions.filter(user=user)
-        if submissions.filter(result__name__iexact="accepted").count() > 0:
-            return "accepted"
-        if submissions.count() > 0:
-            return "attempted"
 
 
 @register.filter()
@@ -254,25 +261,6 @@ def format_float(seed, ndigits=4):
 @register.filter()
 def first_problem(contest):
     return contest.problems.order_by("position").first()
-
-
-@register.filter()
-def add_sort_query(query, sort_key):
-    new_query = {}
-    for key in query:
-        new_query[key] = query[key]
-
-    new_query["sort"] = sort_key
-    if "sort" not in query or query["sort"] != sort_key:
-        new_query["mode"] = "asc"
-    else:
-        if query["mode"] == "desc":
-            new_query["mode"] = "asc"
-        else:
-            new_query["mode"] = "desc"
-
-    new_query = dict((k, v.encode("utf8")) for k, v in new_query.items())
-    return "?" + urllib.parse.urlencode(dict(new_query))
 
 
 @register.filter()
