@@ -1,0 +1,53 @@
+{% load i18n %}
+{% load filters %}
+{% load security %}
+{% get_current_language as LANGUAGE_CODE %}
+<button type="button" class="icon-btn" data-theme-toggle aria-label="{% trans 'Switch between light and dark theme' %}">
+    <svg class="icon only-dark" aria-hidden="true"><use href="#i-sun"/></svg>
+    <svg class="icon only-light" aria-hidden="true"><use href="#i-moon"/></svg>
+</button>
+<div class="dropdown">
+    <button type="button" class="icon-btn avatar-btn" data-bs-toggle="dropdown" aria-expanded="false"
+            aria-label="{% if user.is_authenticated %}{% blocktrans with name=user.username %}Menu of {{ name }}{% endblocktrans %}{% else %}{% trans 'Account and language' %}{% endif %}">
+        {% if user.is_authenticated %}
+            <img src="{{ user|avatar }}" alt="" width="28" height="28">
+            {% if unseen_messages %}<span class="dot" title="{% trans 'Unread messages' %}"></span>{% endif %}
+        {% else %}
+            <svg class="icon" aria-hidden="true"><use href="#i-user"/></svg>
+        {% endif %}
+    </button>
+    <ul class="dropdown-menu dropdown-menu-end">
+        {% if user.is_authenticated %}
+            <li><a class="dropdown-item fw-semibold" href="{% url 'mog:user' user.id %}">{{ user.username }}</a></li>
+            <li><hr class="dropdown-divider"></li>
+            <li><a class="dropdown-item" href="{% url 'mog:user_messages' user.id %}">{% trans 'Messages' %}{% if unseen_messages %} ({{ unseen_messages }}){% endif %}</a></li>
+            <li><a class="dropdown-item" href="{% url 'mog:user_edit' user.id %}">{% trans 'Edit profile' %}</a></li>
+            <li><a class="dropdown-item" href="{% url 'mog:post_create' %}">{% trans 'Add blog entry' %}</a></li>
+            <li><a class="dropdown-item" href="{% url 'mog:feedback_list' %}">{% trans 'View feedbacks' %}</a></li>
+            {% if user|is_admin %}
+                <li><a class="dropdown-item" href="{% url 'mog:view_checker' %}">{% trans 'View checkers' %}</a></li>
+                <li><a class="dropdown-item" href="{% url 'mog:institutions' %}">{% trans 'View institutions' %}</a></li>
+            {% endif %}
+            <li><button type="button" class="dropdown-item" data-dialog="reporter">{% trans 'Report' %}…</button></li>
+        {% else %}
+            <li><a class="dropdown-item" href="{% url 'auth_login' %}?next={{ request.get_full_path|urlencode }}">{% trans 'Login' %}</a></li>
+            <li><a class="dropdown-item" href="{% url 'registration_register' %}">{% trans 'Register' %}</a></li>
+        {% endif %}
+        <li><hr class="dropdown-divider"></li>
+        <li>
+            <form action="{% url 'set_language' %}" method="post">
+                {% csrf_token %}
+                <button class="dropdown-item" name="language" value="{% if LANGUAGE_CODE == 'es' %}en{% else %}es{% endif %}" lang="{% if LANGUAGE_CODE == 'es' %}en{% else %}es{% endif %}">{% if LANGUAGE_CODE == 'es' %}English{% else %}Español{% endif %}</button>
+            </form>
+        </li>
+        {% if user.is_authenticated %}
+            <li>
+                <form method="post" action="{% url 'auth_logout' %}">
+                    {% csrf_token %}
+                    <input type="hidden" name="next" value="{% url 'mog:index' %}">
+                    <button class="dropdown-item">{% trans 'Logout' %}</button>
+                </form>
+            </li>
+        {% endif %}
+    </ul>
+</div>

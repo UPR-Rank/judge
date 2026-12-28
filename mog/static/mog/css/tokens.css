@@ -1,0 +1,63 @@
+/*
+ * UPR Rank: identidad «Amatista y ciruela» (docs/diseno/identidad/direccion-5).
+ * Se carga después de bootstrap.min.css. Todo color de la interfaz sale de aquí.
+ */
+@font-face { font-family: "Charis SIL"; font-weight: 400; font-display: swap; src: url("../fonts/charis/CharisSIL-Regular.woff2") format("woff2"); }
+@font-face { font-family: "Charis SIL"; font-weight: 700; font-display: swap; src: url("../fonts/charis/CharisSIL-Bold.woff2") format("woff2"); }
+@font-face { font-family: "Source Sans 3"; font-weight: 400; font-display: swap; src: url("../fonts/source-sans-3/SourceSans3-Regular.woff2") format("woff2"); }
+@font-face { font-family: "Source Sans 3"; font-weight: 600; font-display: swap; src: url("../fonts/source-sans-3/SourceSans3-SemiBold.woff2") format("woff2"); }
+@font-face { font-family: "JetBrains Mono"; font-weight: 400; font-display: swap; src: url("../fonts/jetbrains-mono/JetBrainsMono-Regular.woff2") format("woff2"); }
+
+:root {
+  --upr-font-display: "Charis SIL", Georgia, "Times New Roman", serif;
+  --bs-body-font-family: "Source Sans 3", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --bs-font-monospace: "JetBrains Mono", ui-monospace, "Cascadia Mono", Menlo, monospace;
+  --bs-border-radius: .5rem;
+}
+
+:root,
+[data-bs-theme="light"] {
+  color-scheme: light;
+  --bs-body-color: #1F1430; --bs-body-color-rgb: 31, 20, 48;
+  --bs-body-bg: #F7F3FC; --bs-body-bg-rgb: 247, 243, 252;
+  --bs-emphasis-color: #2A163A;
+  --bs-heading-color: #2A163A;
+  --bs-secondary-color: #5B4B70;
+  --bs-tertiary-bg: #F1E9FA;
+  --bs-border-color: #E4D7F5;
+  --bs-link-color: #6B21A8; --bs-link-color-rgb: 107, 33, 168;
+  --bs-link-hover-color: #4C1577; --bs-link-hover-color-rgb: 76, 21, 119;
+  --upr-surface: #FFFFFF;
+  --upr-row: #F7F3FC;
+  --upr-control-border: #8F80A5;
+  --upr-accent: #9333EA;
+  --upr-cta-bg: #7E22CE; --upr-cta-bg-hover: #6B21A8; --upr-on-cta: #FFFFFF;
+  /* Veredictos como texto */
+  --upr-ac: #11703F; --upr-wa: #C42727; --upr-tle: #A34F00; --upr-mle: #6047B3;
+  --upr-re: #AD2F68; --upr-ce: #3F4650; --upr-pending: #5B4B70;
+  /* Editor */
+  --upr-code-bg: #FFFFFF; --upr-code-gutter: #75668A; --upr-code-line: #F7F3FC; --upr-code-sel: #E4D0FA;
+  --upr-hl-kw: #A3367A; --upr-hl-str: #157F4A; --upr-hl-num: #A34F00; --upr-hl-com: #6E6280; --upr-hl-type: #6B21A8;
+}
+
+[data-bs-theme="dark"] {
+  color-scheme: dark;
+  --bs-body-color: #EDE7F5; --bs-body-color-rgb: 237, 231, 245;
+  --bs-body-bg: #120B19; --bs-body-bg-rgb: 18, 11, 25;
+  --bs-emphasis-color: #FFFFFF;
+  --bs-heading-color: #FFFFFF;
+  --bs-secondary-color: #B3A6C7;
+  --bs-tertiary-bg: #2A1E3A;
+  --bs-border-color: #352749;
+  --bs-link-color: #D8B4FE; --bs-link-color-rgb: 216, 180, 254;
+  --bs-link-hover-color: #E9D5FF; --bs-link-hover-color-rgb: 233, 213, 255;
+  --upr-surface: #1A1224;
+  --upr-row: #22182F;
+  --upr-control-border: #7D6C96;
+  --upr-accent: #C084FC;
+  --upr-cta-bg: #C084FC; --upr-cta-bg-hover: #D8B4FE; --upr-on-cta: #1B0B2B;
+  --upr-ac: #5BD69A; --upr-wa: #F87171; --upr-tle: #F5B544; --upr-mle: #B9A6F5;
+  --upr-re: #F0A3D0; --upr-ce: #C5CAD3; --upr-pending: #B3A6C7;
+  --upr-code-bg: #1A1224; --upr-code-gutter: #8E7FA5; --upr-code-line: #22182F; --upr-code-sel: #4A2F68;
+  --upr-hl-kw: #F0A3D0; --upr-hl-str: #86D9A8; --upr-hl-num: #FBBF24; --upr-hl-com: #9A8DAE; --upr-hl-type: #D8B4FE;
+}

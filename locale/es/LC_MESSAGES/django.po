@@ -877,7 +877,7 @@ msgstr "Usuario/Equipo"
 
 #: mog/templates/mog/contest/registration.html:123
 msgid "Status"
-msgstr ""
+msgstr "Estado"
 
 #: mog/templates/mog/contest/registration.html:125
 msgid "Action"
@@ -1076,7 +1076,7 @@ msgstr "Editar tests"
 
 #: mog/templates/mog/problem/detail.html:51
 msgid "Edit checker"
-msgstr ""
+msgstr "Editar checker"
 
 #: mog/templates/mog/problem/detail.html:57
 msgid "Remove problem"
@@ -1220,11 +1220,11 @@ msgstr "Escribir publicacion"
 
 #: mog/templates/mog/user/_login.html:20
 msgid "View feedbacks"
-msgstr ""
+msgstr "Ver reportes"
 
 #: mog/templates/mog/user/_login.html:22
 msgid "View checkers"
-msgstr ""
+msgstr "Ver checkers"
 
 #: mog/templates/mog/user/_login.html:23
 msgid "View institutions"
@@ -1779,6 +1779,218 @@ msgstr ""
 #: mog/views/submission.py:250
 msgid "Cannot rejudge submission: It is currently in grading process."
 msgstr ""
+
+msgid "Skip to content"
+msgstr "Saltar al contenido"
+
+msgid "Main"
+msgstr "Principal"
+
+msgid "Menu"
+msgstr "Menú"
+
+msgid "Close"
+msgstr "Cerrar"
+
+msgid "Server time"
+msgstr "Hora del servidor"
+
+msgid "Switch between light and dark theme"
+msgstr "Cambiar entre tema claro y oscuro"
+
+msgid "Account and language"
+msgstr "Cuenta e idioma"
+
+msgid "Unread messages"
+msgstr "Mensajes sin leer"
+
+msgid "Report"
+msgstr "Reportar un problema"
+
+#, python-format
+msgid "Menu of %(name)s"
+msgstr "Menú de %(name)s"
+
+msgid "Pages"
+msgstr "Páginas"
+
+msgid "Previous"
+msgstr "Anterior"
+
+msgid "Next"
+msgstr "Siguiente"
+
+#, python-format
+msgid "Page %(n)s of %(total)s"
+msgstr "Página %(n)s de %(total)s"
+
+msgid "remove filter"
+msgstr "quitar filtro"
+
+msgid "Show all"
+msgstr "Ver todas"
+
+msgid "Search problems"
+msgstr "Buscar problemas"
+
+msgid "Sort"
+msgstr "Ordenar"
+
+msgid "Most recent contest"
+msgstr "Concurso más reciente"
+
+msgid "Points, low to high"
+msgstr "Puntos, de menor a mayor"
+
+msgid "Points, high to low"
+msgstr "Puntos, de mayor a menor"
+
+msgid "Filter by status"
+msgstr "Filtrar por estado"
+
+msgid "All"
+msgstr "Todos"
+
+msgid "To do"
+msgstr "Sin intentar"
+
+msgid "Attempted"
+msgstr "Intentado"
+
+msgid "Acceptance"
+msgstr "Aceptación"
+
+msgid "Hidden"
+msgstr "Oculto"
+
+msgid "No submissions"
+msgstr "Sin envíos"
+
+msgid "No problems to show!"
+msgstr "No hay problemas que mostrar."
+
+msgid "Clear filters"
+msgstr "Quitar filtros"
+
+msgid "Running"
+msgstr "En curso"
+
+msgid "No contests scheduled."
+msgstr "No hay concursos programados."
+
+msgid "All contests"
+msgstr "Todos los concursos"
+
+#, python-format
+msgid "ends %(date)s"
+msgstr "termina el %(date)s"
+
+#, python-format
+msgid "starts %(date)s"
+msgstr "empieza el %(date)s"
+
+msgid "Problem list"
+msgstr "Lista de problemas"
+
+msgid "Previous problem"
+msgstr "Problema anterior"
+
+msgid "Next problem"
+msgstr "Problema siguiente"
+
+msgid "Login to submit"
+msgstr "Entra para enviar"
+
+msgid "Submissions are closed"
+msgstr "Envíos cerrados"
+
+msgid "Time left"
+msgstr "Tiempo restante"
+
+msgid "Manage problem"
+msgstr "Gestionar problema"
+
+msgid "points"
+msgstr "puntos"
+
+msgid "Example"
+msgstr "Ejemplo"
+
+msgid "Topics"
+msgstr "Temas"
+
+msgid "Languages and limits"
+msgstr "Lenguajes y límites"
+
+msgid "Language"
+msgstr "Lenguaje"
+
+msgid "Memory"
+msgstr "Memoria"
+
+msgid "Hidden result"
+msgstr "Resultado oculto"
+
+msgid "You have not submitted this problem yet."
+msgstr "Aún no has enviado este problema."
+
+msgid "Login to see your submissions."
+msgstr "Entra para ver tus envíos."
+
+msgid "Width of the statement"
+msgstr "Ancho del enunciado"
+
+msgid "Load a file"
+msgstr "Cargar un archivo"
+
+msgid "Source code"
+msgstr "Código fuente"
+
+msgid "Draft saved"
+msgstr "Borrador guardado"
+
+msgid "leaves the editor"
+msgstr "sale del editor"
+
+msgid "Ln %l, Col %c"
+msgstr "Lín. %l, col. %c"
+
+msgid "Height of the editor"
+msgstr "Alto del editor"
+
+msgid "Examples and result"
+msgstr "Ejemplos y resultado"
+
+msgid "Examples"
+msgstr "Ejemplos"
+
+msgid "This problem has no examples."
+msgstr "Este problema no tiene ejemplos."
+
+msgid "Submit your code to see the result here."
+msgstr "Envía tu código para ver aquí el resultado."
+
+msgid "Results stay hidden during the last minutes of the contest."
+msgstr "Los resultados se ocultan en los últimos minutos del concurso."
+
+msgid "In the queue. This page updates by itself."
+msgstr "En la cola. Esta página se actualiza sola."
+
+#, python-format
+msgid "Submission %(id)s"
+msgstr "Envío %(id)s"
+
+msgid "Contact us"
+msgstr "Escríbenos"
+
+msgid "bug, suggestions, etc"
+msgstr "errores, sugerencias, etc."
+
+msgid "Brief description"
+msgstr "Descripción breve"
+
+msgid "Send us the error you found and how to reproduce it step by step. You can also send suggestions or anything else you want to share with us. Attach a screenshot to help us understand your request."
+msgstr "Cuéntanos el error y cómo repetirlo paso a paso. También puedes enviar sugerencias. Una captura de pantalla nos ayuda a entenderlo."
 
 #~ msgid "Hints"
 #~ msgstr "Pistas"
