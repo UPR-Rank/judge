@@ -58,7 +58,9 @@ def enqueue_grading(submission_id, on_commit=True):
     bind=True,
     acks_late=True,
     reject_on_worker_lost=True,
-    max_retries=None,
+    # At 5 seconds apart this outlasts a database restart, but a submission
+    # that always fails does not come back forever.
+    max_retries=100,
 )
 def grade_submission_task(self, submission_id):
     """Claim and grade one submission.
@@ -77,12 +79,12 @@ def grade_submission_task(self, submission_id):
         return submission_id
     except DatabaseError as e:
         # Same reasoning as the legacy grader: a database error must not kill
-        # the worker, and the claimed submission goes back to the queue.
+        # the worker, and the submission goes back to the queue.
         log.error("Unexpected database error grading #%s: %s", submission_id, str(e))
         close_old_connections()
         if submission:
             state.reset_to_pending(submission.id)
-        return None
+        raise self.retry(exc=e, countdown=5)
     except Exception as e:
         # Grading raised something unexpected (a missing toolchain, a checker
         # that cannot be written). The submission is left claimed and the
@@ -104,6 +106,11 @@ def reap_stuck_submissions():
     reset and re-enqueued in its own transaction, so a crash in the middle
     costs one submission a delay rather than the whole sweep.
     """
+    # Pending for this long means its message may be lost (the broker was down).
+    # If it is only waiting its turn, the extra message finds nothing to do.
+    for submission_id in state.overdue_submissions().values_list("id", flat=True):
+        enqueue_grading(submission_id, on_commit=False)
+
     stale_ids = list(state.stalled_submissions().values_list("id", flat=True))
     if not stale_ids:
         return 0
@@ -120,7 +127,7 @@ def reap_stuck_submissions():
             # between the query above and now, and re-queuing a submission
             # that already has a verdict would grade it a second time.
             submission = (
-                Submission.objects.select_for_update(nowait=True)
+                Submission.objects.select_for_update(nowait=True, of=("self",))
                 .select_related("result")
                 .filter(pk=submission_id)
                 .first()

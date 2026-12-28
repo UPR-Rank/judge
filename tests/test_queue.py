@@ -9,7 +9,10 @@ and that a worker which dies does not strand its work.
 from datetime import timedelta
 from unittest.mock import patch
 
+from celery.exceptions import Retry
+from django.db import OperationalError, connection
 from django.test import override_settings
+from django.test.utils import CaptureQueriesContext
 from django.utils import timezone
 
 from api.models import Result
@@ -134,6 +137,26 @@ class GradeSubmissionTaskTestCase(FixturedTestCase):
         self.assertIsNone(result)
         self.assertEqual(graded, 0)
 
+    def test_claiming_locks_only_the_submission(self):
+        # Locking the joined result row too made the claim fail while another
+        # submission was being created, since both point to "Pending".
+        with CaptureQueriesContext(connection) as queries:
+            state.claim_submission(self.submission.id)
+        locks = [q["sql"] for q in queries if "FOR UPDATE" in q["sql"]]
+        self.assertEqual(len(locks), 1)
+        self.assertIn('FOR UPDATE OF "api_submission" NOWAIT', locks[0])
+
+    def test_a_database_error_sends_the_submission_back_to_the_queue(self):
+        task = tasks.grade_submission_task
+        with patch(
+            "judging.tasks.state.claim_submission", side_effect=OperationalError
+        ), patch("judging.tasks.close_old_connections"), patch.object(
+            task, "retry", side_effect=Retry
+        ) as retry:
+            with self.assertRaises(Retry):
+                task(self.submission.id)
+        retry.assert_called_once()
+
     def test_claiming_stamps_the_time_the_claim_was_taken(self):
         state.claim_submission(self.submission.id)
 
@@ -159,6 +182,18 @@ class ReaperTestCase(FixturedTestCase):
         submission.claimed_at = claimed_at
         submission.save()
         return submission
+
+    def test_an_old_pending_submission_is_queued_again(self):
+        # Its message was lost, for example because the broker was down.
+        old = self.new_submission(self.pending, None)
+        type(old).objects.filter(pk=old.pk).update(date=self.long_ago())
+        recent = self.new_submission(self.pending, None)
+        type(recent).objects.filter(pk=recent.pk).update(date=timezone.now())
+
+        with patch("judging.tasks.enqueue_grading") as enqueue:
+            tasks.reap_stuck_submissions()
+
+        enqueue.assert_called_once_with(old.id, on_commit=False)
 
     def long_ago(self):
         return timezone.now() - timedelta(seconds=3600)
