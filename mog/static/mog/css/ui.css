@@ -426,3 +426,6 @@ details .table-wrap { box-shadow: none; }
 }
 /* En pantallas estrechas la luna quedaría detrás del texto. */
 @media (max-width: 991.98px) { :is(.hero, .cover) .scene-art { --moon: 0; --halo: 0; } }
+
+/* Las ligaduras de JetBrains Mono juntan «##» o «...» y en un ejemplo parecen espacios. */
+pre, code, textarea, html .CodeMirror pre.CodeMirror-line { font-variant-ligatures: none; }
