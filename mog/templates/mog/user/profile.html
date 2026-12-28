@@ -1,79 +1,36 @@
-{% extends 'mog/base.html' %}
+{% extends 'mog/base_ui.html' %}
 
 {% load security %}
+{% load filters %}
 {% load i18n %}
 
 {% block title %}{{ user_in_profile.username }}{% endblock %}
 
 {% block content %}
-    <div class="row">
-        <div class="col-md-12">
-            <div class="row">
-                <div class="col-md-12">
-                    <h1>
-                        {% include 'mog/user/_link.html' with user=user_in_profile %}
-                        <small>
-                            {{ user_in_profile.first_name }} {{ user_in_profile.last_name }}
-                        </small>
-                    </h1>
-
-                    {% with institution=user_in_profile.profile.institution %}
-                        {% if institution %}
-                            <h2>
-                                <small>{{ institution.name }} ({{ institution.country }})</small>
-                            </h2>
-                        {% endif %}
-                    {% endwith %}
-                </div>
-            </div>
-
-            <div class="row">
-                <div class="col-md-9">
-                    <div class="row">
-                        {% if user|can_see_tabs_in_user_profile:user_in_profile %}
-                            <div id="user-profile-tabs" class="col-md-12 margin-bottom-10">
-                                <ul class="nav nav-pills nav-justified">
-                                    <li class="{% block _detail %}{% endblock %}">
-                                        <a href="{% url 'mog:user' user_in_profile.id %}">
-                                            {% trans 'Profile' %}
-                                        </a>
-                                    </li>
-
-                                    {% if user == user_in_profile %}
-                                        <li class="{% block _edition %}{% endblock %}">
-                                            <a href="{% url 'mog:user_edit' user_in_profile.id %}">
-                                                {% trans 'Edit Profile' %}
-                                            </a>
-                                        </li>
-                                        <li class="{% block _messages %}{% endblock %}">
-                                            <a href="{% url 'mog:user_messages' user_in_profile.id %}">
-                                                {% trans 'Messages' %}
-                                            </a>
-                                        </li>
-                                    {% endif %}
-
-                                    <li class="{% block _teams %}{% endblock %}">
-                                        <a href="{% url 'mog:user_teams' user_in_profile.id %}">
-                                            {% trans 'Teams' %}
-                                        </a>
-                                    </li>
-                                </ul>
-                            </div>
-                        {% endif %}
-                    </div>
-                    {% block content2 %}{% endblock %}
-                </div>
-                <div class="col-md-3 text-center">
-                    {% include 'mog/user/_image.html' with user=user_in_profile %}
-                    {% if user.is_authenticated and user != user_in_profile %}
-                        <a class="btn btn-primary btn-block margin-top-5" data-toggle="modal" data-target="#send-message">
-                            <i class="glyphicon glyphicon-envelope"></i> {% trans 'Send a message' %}
-                        </a>
-
-                        {% include 'mog/message/_send_message.html' with target=user_in_profile %}
-                    {% endif %}
-                </div>
-            </div>
+    <div class="profile-head">
+        <img src="{{ user_in_profile|avatar }}" alt="" width="72" height="72">
+        <div class="min-w-0">
+            <h1 class="page-title">{{ user_in_profile.username }}</h1>
+            <p class="muted">
+                {{ user_in_profile.get_full_name }}
+                {% with institution=user_in_profile.profile.institution %}
+                    {% if institution %}{% if user_in_profile.get_full_name %}·{% endif %} {{ institution.name }}{% if institution.country %} ({{ institution.country }}){% endif %}{% endif %}
+                {% endwith %}
+            </p>
         </div>
+        {% if user.is_authenticated and user != user_in_profile %}{% include 'mog/message/_dialog.html' with target=user_in_profile %}{% endif %}
     </div>
+
+    {% if user|can_see_tabs_in_user_profile:user_in_profile %}
+        <nav id="user-profile-tabs" class="tabs" aria-label="{{ user_in_profile.username }}">
+            {% url 'mog:user' user_in_profile.id as u %}<a href="{{ u }}" {% if request.path == u %}aria-current="page"{% endif %}>{% trans 'Profile' %}</a>
+            {% if user == user_in_profile %}
+                {% url 'mog:user_edit' user_in_profile.id as u %}<a href="{{ u }}" {% if request.path == u %}aria-current="page"{% endif %}>{% trans 'Edit Profile' %}</a>
+                {% url 'mog:user_messages' user_in_profile.id as u %}<a href="{{ u }}" {% if request.path == u %}aria-current="page"{% endif %}>{% trans 'Messages' %}</a>
+            {% endif %}
+            {% url 'mog:user_teams' user_in_profile.id as u %}<a href="{{ u }}" {% if request.path == u %}aria-current="page"{% endif %}>{% trans 'Teams' %}</a>
+        </nav>
+    {% endif %}
+
+    {% block tab %}{% endblock %}
 {% endblock %}

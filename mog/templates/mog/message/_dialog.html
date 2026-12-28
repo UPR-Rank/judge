@@ -1,0 +1,7 @@
+{# Botón «Enviar mensaje» con su diálogo. #}
+{% load i18n %}
+<button type="button" class="btn btn-soft" data-dialog="send-message">{% trans 'Send a message' %}</button>
+<dialog id="send-message" class="dialog wide" aria-labelledby="send-message-title">
+    <h2 id="send-message-title">{% trans 'Send a message' %}: {{ target.username }}</h2>
+    {% include 'mog/message/_send_message.html' with key='new' dialog=True %}
+</dialog>

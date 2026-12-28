@@ -4,133 +4,44 @@
 {% load filters %}
 {% load static %}
 
-{% block _detail %}active{% endblock %}
+{% block tab %}
+    {% with data=user_in_profile|user_stats %}
+        <dl class="stats">
+            <div><dt>{% trans 'Rating' %}</dt><dd>{{ data.rating }}</dd></div>
+            <div><dt>{% trans 'Points' %}</dt><dd>{{ data.points }}</dd></div>
+            <div><dt>{% trans 'Solved' %}</dt><dd>{{ data.solved }}</dd></div>
+            <div><dt>{% trans 'Accepted' %}</dt><dd><a href="{% url 'mog:submissions' %}?username={{ user_in_profile.username|urlencode }}&amp;result={{ 'accepted'|result_by_name }}">{{ data.accepted }}</a></dd></div>
+            <div><dt>{% trans 'Submissions' %}</dt><dd><a href="{% url 'mog:submissions' %}?username={{ user_in_profile.username|urlencode }}">{{ data.submissions }}</a></dd></div>
+            <div><dt>{% trans 'Teams' %}</dt><dd>{{ user_in_profile.profile.teams.count }}</dd></div>
+        </dl>
+    {% endwith %}
 
-{% block content2 %}
-    <div class="row">
-        <div class="col-md-12">
-            <table class="table table-bordered table-striped">
-                <thead>
-                    <tr>
-                        <th class="text-center">{% trans 'Rating' %}</th>
-                        <th class="text-center">{% trans 'Points' %}</th>
-                        <th class="text-center">{% trans 'Solved' %}</th>
-                        <th class="text-center">{% trans 'Accepted' %}</th>
-                        <th class="text-center">{% trans 'Submissions' %}</th>
-                        <th class="text-center">{% trans 'Teams' %}</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr>
-                        {% with data=user_in_profile|user_stats %}
-                            <td class="text-center">{{ data.rating }}</td>
-                            <td class="text-center">{{ data.points }}</td>
-                            <td class="text-center">{{ data.solved }}</td>
-                            <td class="text-center">
-                                <a class="no-underline"
-                                   href="{% url 'mog:submissions' %}?username={{ user_in_profile.username }}&result={{ 'accepted'|result_by_name }}">{{ data.accepted }}</a>
-                            </td>
-                            <td class="text-center">
-                                <a class="no-underline"
-                                   href="{% url 'mog:submissions' %}?username={{ user_in_profile.username }}">{{ data.submissions }}</a>
-                            </td>
-                            <td class="text-center">{{ user_in_profile.profile.teams.all|length }}</td>
-                        {% endwith %}
-                    </tr>
-                </tbody>
-            </table>
-        </div>
-        <div class="col-md-12">
-            <div class="well" style="background-color: white;">
-                <div id="user-graph"></div>
+    {% if ratings %}
+        <h2 class="section-title">{% trans 'Rating changes' %}</h2>
+        <div id="rating-chart" class="chart"></div>
+        {{ ratings|json_script:'ratings' }}
+        {{ divisions|json_script:'divisions' }}
+        <details>
+            <summary>{% trans 'See as a table' %}</summary>
+            <div class="table-wrap">
+                <table class="data">
+                    <thead><tr><th scope="col">{% trans 'Contest' %}</th><th scope="col">{% trans 'Date' %}</th><th scope="col" class="num">{% trans 'Rank' %}</th><th scope="col" class="num">{% trans 'Rating' %}</th><th scope="col" class="num">{% trans 'Difference' %}</th></tr></thead>
+                    <tbody>
+                        {% for r in ratings %}<tr><td><a href="{{ r.url }}">{{ r.name }}</a></td><td>{{ r.date }}</td><td class="num">{{ r.rank }}</td><td class="num">{{ r.rating }}</td><td class="num">{% if r.change > 0 %}+{% endif %}{{ r.change }}</td></tr>{% endfor %}
+                    </tbody>
+                </table>
             </div>
-        </div>
-    </div>
-{% endblock %}
+        </details>
+    {% endif %}
 
-{% block styles %}
-    <link href="{% static 'mog/plugins/morris/css/morris.min.css' %}" rel="stylesheet"/>
+    {% if solved %}
+        <details>
+            <summary>{% trans 'Solved problems' %} ({{ solved|length }})</summary>
+            <ul class="solved">{% for problem in solved %}<li><a href="{% url 'mog:problem' problem.id problem.slug %}">{{ problem.title }}</a></li>{% endfor %}</ul>
+        </details>
+    {% endif %}
 {% endblock %}
 
 {% block scripts %}
-    <script type="text/javascript" src="{% static 'mog/plugins/raphael/js/raphael-2.0.2.min.js' %}"></script>
-    <script type="text/javascript" src="{% static 'mog/plugins/morris/js/morris.min.js' %}"></script>
-
-    <script type="text/javascript">
-        $(document).ready(function() {
-            var data = [
-                {% for r in user_in_profile.profile.get_ratings %}
-                    {% if forloop.counter > 1 %},{% endif %}
-                    {
-                        date: '{{ r.date }}',
-                        name: '{{ r.name }}',
-                        url: '{{ r.url }}',
-                        rating: {{ r.rating }},
-                        change: {{ r.change }},
-                        rank: {{ r.rank }}
-                    }
-                {% endfor %}
-            ];
-
-            if (data.length === 0) {
-                $('div#user-graph').parent().parent().remove();
-                return;
-            }
-
-            var divisionRatings = [], divisionColors = [];
-            {% for division in divisions %}
-                divisionRatings.push({{ division.rating }});
-                divisionColors.push('{{ division.color }}');
-            {% endfor %}
-
-
-            var minRating = divisionRatings[divisionRatings.length - 1] - 200;
-            var maxRating = divisionRatings[divisionRatings.length - 1] + 200;
-
-            data.forEach(function(rc) {
-                if (minRating === undefined || minRating > rc.rating) minRating = rc.rating;
-                if (maxRating === undefined || maxRating < rc.rating) maxRating = rc.rating;
-            });
-
-            minRating = Math.trunc((minRating - 200) / 200) * 200;
-            maxRating = Math.trunc((maxRating + 200) / 200) * 200;
-
-            Morris.Line({
-                element: 'user-graph',
-                data: data,
-                xkey: 'date',
-                ykeys: ['rating'],
-                labels: ['Rating'],
-                parseTime: true,
-                yLabelFormat: function(y) {
-                    return Math.trunc(y);
-                },
-                xLabels: "month",
-                lineWidth: 3,
-                ymin: minRating,
-                ymax: maxRating,
-                hideHover: "auto",
-                goals: divisionRatings,
-                gridLineColor: '#aaa',
-                goalLineColors: divisionColors,
-                continuousLine: false,
-                hoverCallback: function (index, options, content) {
-                    var row = options.data[index];
-                    var change = row.change;
-                    if (change > 0)
-                        change = '+' + change;
-                    var html = [
-                        '<p>',
-                        '    <a href="' + row.url + '">' + row.name + '</a>',
-                        '    <br />',
-                        '    Rank: ' + row.rank,
-                        '    <br />',
-                        '    Rating: ' + row.rating + ' (' + change + ')',
-                        '</p>'
-                    ];
-                    return html.join('');
-                }
-            });
-        });
-    </script>
+    {% if ratings %}<script src="{% static 'mog/js/rating.js' %}"></script>{% endif %}
 {% endblock %}

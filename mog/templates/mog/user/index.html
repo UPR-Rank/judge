@@ -1,112 +1,58 @@
-{% extends 'mog/base.html' %}
-
-{% block title %}Users{% endblock %}
+{% extends 'mog/base_ui.html' %}
 
 {% load i18n %}
 {% load filters %}
-{% load paginator %}
+
+{% block title %}{% trans 'Users' %}{% endblock %}
 
 {% block content %}
-    <div class="row">
-        <div class="col-md-12">
-            <h3 class="center title">{% trans 'Users' %}</h3>
-        </div>
+    <h1 class="page-title">{% trans 'Users' %}</h1>
+    <form action="{% url 'mog:users' %}" method="get" class="filters" role="search">
+        <input name="q" type="search" value="{{ query.q }}" placeholder="{% trans 'Search by name ...' %}" aria-label="{% trans 'Search by name ...' %}">
+        {% if query.institution %}<input type="hidden" name="institution" value="{{ query.institution }}">{% endif %}
+        <button class="btn btn-soft">{% trans 'Search' %}</button>
+        {% if query.institution %}
+            <a href="{% url 'mog:users' %}">{% trans 'All institutions' %}</a>
+        {% elif user.is_authenticated and user.profile.institution_id %}
+            <a href="{% url 'mog:users' %}?institution={{ user.profile.institution_id }}">{{ user.profile.institution.name }}</a>
+        {% endif %}
+    </form>
 
-        <div class="col-md-12">
-            <form action="{% url 'mog:users' %}" method="get" class="form-inline form-search pull-right">
-                <p>
-                    <input class="form-control" name="q" type="text"
-                           placeholder="{% trans 'Search by name ...' %}" {% if query %}value="{{ query.q }}"{% endif %}/>
-                    {% if query.institution %}
-                        <input type="hidden" name="institution" value="{{ query.institution }}"/>
-                    {% endif %}
-                    <button type="submit" class="btn btn-default">{% trans 'Search' %}</button>
-                    {% if user.is_authenticated and user.profile.institution_id %}
-                        {% if query.institution %}
-                            <a href="{% url 'mog:users' %}" class="btn btn-link">{% trans 'All institutions' %}</a>
-                        {% else %}
-                            <a href="{% url 'mog:users' %}?institution={{ user.profile.institution_id }}" class="btn btn-link">
-                                {{ user.profile.institution.name }}
-                            </a>
-                        {% endif %}
-                    {% endif %}
-                </p>
-            </form>
-        </div>
-
-        <div class="col-md-12">
-            <table class="table table-bordered table-striped">
+    {% if profiles %}
+        <div class="table-wrap">
+            <table class="data">
                 <thead>
-                <tr>
-                    <th class="cell-small">
-                        <div class="center">#</div>
-                    </th>
-                    <th>{% trans 'User' %}</th>
-                    <th class="cell-small">
-                        <div class="center">{% trans 'Rating' %}</div>
-                    </th>
-                    <th class="cell-small">
-                        <div class="center">{% trans 'Points' %}</div>
-                    </th>
-                    <th class="cell-small">
-                        <div class="center">{% trans 'Solved' %}</div>
-                    </th>
-                    <th class="cell-small">
-                        <div class="center">{% trans 'ACC' %}</div>
-                    </th>
-                    <th class="cell-small">
-                        <div class="center">{% trans 'SUB' %}</div>
-                    </th>
-                    <th class="cell-medium">
-                        <div class="center">{% trans '% ACC' %}</div>
-                    </th>
-                </tr>
+                    <tr>
+                        <th scope="col" class="num">#</th>
+                        <th scope="col">{% trans 'User' %}</th>
+                        <th scope="col" class="num">{% trans 'Rating' %}</th>
+                        <th scope="col" class="num">{% trans 'Points' %}</th>
+                        <th scope="col" class="num">{% trans 'Solved' %}</th>
+                        <th scope="col" class="num">{% trans 'Accepted' %}</th>
+                        <th scope="col" class="num">{% trans 'Submissions' %}</th>
+                        <th scope="col" class="num">{% trans '% ACC' %}</th>
+                    </tr>
                 </thead>
                 <tbody>
-                {% for profile in profiles %}
-                    <tr {% if profile.user == user %}class="info"{% endif %}>
+                    {% for profile in profiles %}
                         {% with data=profile.user|user_stats %}
-                            <td>
-                                <div class="center">{{ forloop.counter0|add:page_obj.start_index }}</div>
-                            </td>
-                            <td>{% include 'mog/user/_link.html' with profile=profile %}</td>
-                            <td>
-                                <div class="center">{{ data.rating|colorize_rating }}</div>
-                            </td>
-                            <td>
-                                <div class="center">{{ data.points }}</div>
-                            </td>
-                            <td>
-                                <div class="center">{{ data.solved }}</div>
-                            </td>
-                            <td>
-                                <div class="center">{{ data.accepted }}</div>
-                            </td>
-                            <td>
-                                <div class="center">{{ data.submissions }}</div>
-                            </td>
-                            <td>
-                                <div class="center">{{ data.accepted|percent:data.submissions }}%</div>
-                            </td>
+                            <tr {% if profile.user == user %}class="mine"{% endif %}>
+                                <td class="num">{{ forloop.counter0|add:page_obj.start_index }}</td>
+                                <td>{% include 'mog/user/_link.html' with profile=profile %}</td>
+                                <td class="num">{{ data.rating }}</td>
+                                <td class="num">{{ data.points }}</td>
+                                <td class="num">{{ data.solved }}</td>
+                                <td class="num">{{ data.accepted }}</td>
+                                <td class="num">{{ data.submissions }}</td>
+                                <td class="num">{{ data.accepted|percent:data.submissions }}%</td>
+                            </tr>
                         {% endwith %}
-                    </tr>
-                {% empty %}
-                    <tr>
-                        <td colspan="8">No users to show!</td>
-                    </tr>
-                {% endfor %}
+                    {% endfor %}
                 </tbody>
             </table>
         </div>
-
-        <div class="col-md-12">
-            <div class="text-center">
-                {% if query %}
-                    {{ page_obj|paginate:query }}
-                {% else %}
-                    {{ page_obj|paginate }}
-                {% endif %}
-            </div>
-        </div>
-    </div>
+        {% include 'mog/includes/_pager.html' %}
+    {% else %}
+        <p class="empty">{% trans 'No users to show!' %}</p>
+    {% endif %}
 {% endblock %}
