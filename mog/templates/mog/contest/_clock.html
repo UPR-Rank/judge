@@ -1,0 +1,14 @@
+{# Estado y reloj. `c` es la participación del usuario o, si no tiene, el concurso. #}
+{% load i18n %}
+{% load filters %}
+{% if c.is_running %}
+    <span class="chip live">{% if c.is_death_time %}{% trans 'Death time' %}{% elif c.is_frozen_time %}{% trans 'Frozen time' %}{% else %}{% trans 'Running' %}{% endif %}</span>
+    {% if virtual %}<span class="chip">{% trans 'Virtual' %}</span>{% endif %}
+    <span class="clock"><svg class="icon" aria-hidden="true"><use href="#i-clock"/></svg>{% trans 'Time left' %} <span data-countdown="{{ c.remaining_time.total_seconds|floatformat:'0u' }}">{{ c.remaining_time|format_seconds }}</span></span>
+    <progress max="100" value="{{ c.percent|floatformat:'0u' }}" aria-label="{% trans 'Elapsed time' %}"></progress>
+{% elif c.is_past %}
+    <span class="chip">{% if contest.needs_unfreeze %}{% trans 'Ended (Frozen)' %}{% else %}{% trans 'Ended' %}{% endif %}</span>
+{% elif c.is_coming %}
+    <span class="chip">{% trans 'Coming' %}</span>
+    <span class="clock"><svg class="icon" aria-hidden="true"><use href="#i-clock"/></svg>{% trans 'Starts in' %} <span data-countdown="{{ contest.seconds_until_start|floatformat:'0u' }}" data-then="reload"></span></span>
+{% endif %}

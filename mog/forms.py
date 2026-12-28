@@ -106,6 +106,12 @@ class ContestForm(forms.ModelForm):
             "closed",
             "allow_teams",
         ]
+        widgets = {
+            field: forms.DateTimeInput(
+                attrs={"type": "datetime-local", "step": 1}, format="%Y-%m-%dT%H:%M:%S"
+            )
+            for field in ("start_date", "end_date")
+        }
 
     def __init__(self, *args, user=None, **kwargs):
         super().__init__(*args, **kwargs)
@@ -295,6 +301,11 @@ class ClarificationExtendedForm(ClarificationForm):
     class Meta:
         model = Clarification
         fields = ["problem", "question", "answer", "public"]
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        # One form per clarification on the same page: the ids must differ.
+        self.auto_id = f"id_%s_{self.instance.pk}"
 
 
 class UserFeedbackForm(forms.ModelForm):

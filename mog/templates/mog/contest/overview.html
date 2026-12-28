@@ -1,150 +1,32 @@
-{% extends 'mog/base.html' %}
+{% extends 'mog/contest/_base.html' %}
 
 {% load static %}
 {% load filters %}
 {% load i18n %}
-{% load security %}
 
-{% block styles %}
-    <link href="{% static 'mog/plugins/flipclock/css/flipclock.css' %}" rel="stylesheet"/>
-{% endblock %}
+{% block tab_title %}{% trans 'Overview' %}{% endblock %}
 
-{% block title %}{{ contest.name }} | {% trans 'Overview' %}{% endblock %}
-
-{% block left %}
-    {% include 'mog/contest/_left.html' with contest=contest overview_active='active' %}
-{% endblock %}
-
-{% block content %}
-    <div class="row">
-        <div class="col-md-12">
-            <div class="row">
-            <div class="col-md-12">
-                    <h3 class="title margin-bottom-20">
-                        {% trans 'Contest overview' %}
-                        {% include 'mog/contest/_actions.html' with contest=contest%}
-                    </h3>
-                </div>
-                <div class="col-md-12">
-                    <div class="well bckg-white">
-                        {% if contest.description %}
-                            <p>{{ contest.description|safe }}</p>
-                        {% else %}
-                            <p> This contest has no description</p>
-                        {% endif %}
-
-                        {% if contest.is_coming %}
-                            <hr/>
-                            <h4>Starts in:</h4>
-                            <div class="row align-items-center">
-                                <div class="col">
-                                    <br>
-                                    <div class="clock"></div>
-                                </div>
-                            </div>
-                        {% endif %}
-
-                        <hr/>
-
-                        <h4>Details:</h4>
-                        <div class="row">
-                            <div class="col-md-6">
-                                <table class="table table-bordered table-striped">
-                                    <tbody>
-                                        <tr>
-                                            <th>
-                                                {% trans 'Start date' %}
-                                            </th>
-                                            <td>
-                                                <a target="_blank" href="{{ contest.start_date|date_url }}">{{ contest.start_date }}</a>
-                                            </td>
-                                        </tr>
-                                        <tr>
-                                            <th>
-                                                {% trans 'End date' %}
-                                            </th>
-                                            <td>
-                                                <a target="_blank" href="{{ contest.end_date|date_url }}">{{ contest.end_date }}</a>
-                                            </td>
-                                        </tr>
-                                        <tr>
-                                            <th>
-                                                {% trans 'Frozen time' %}
-                                            </th>
-                                            <td>
-                                                {{ contest.frozen_time}}
-                                            </td>
-                                        </tr>
-                                        <tr>
-                                            <th>
-                                                {% trans 'Death time' %}
-                                            </th>
-                                            <td>
-                                                {{ contest.death_time}}
-                                            </td>
-                                        </tr>
-                                        <tr>
-                                            <th>
-                                                {% trans 'Teams' %}
-                                            </th>
-                                            <td>
-                                                {% if contest.allow_teams %}
-                                                    {% trans 'Yes' %}
-                                                {% else %}
-                                                    {% trans 'No' %}
-                                                {% endif %}
-                                            </td>
-                                        </tr>
-                                        <tr>
-                                            <th>
-                                                {% trans 'Rated' %}
-                                            </th>
-                                            <td>
-                                                {% if contest.rated %}
-                                                    {% trans 'Yes' %}
-                                                {% else %}
-                                                    {% trans 'No' %}
-                                                {% endif %}
-                                            </td>
-                                        </tr>
-                                        <tr>
-                                            <th>
-                                                {% trans 'Registration' %}
-                                            </th>
-                                            <td>
-                                                {% if contest.closed %}
-                                                    {% trans 'Closed' %}
-                                                {% else %}
-                                                    {% trans 'Open' %}
-                                                {% endif %}
-                                            </td>
-                                        </tr>
-                                    </tbody>
-                                </table>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
+{% block tab %}
+    <h1 class="visually-hidden">{% trans 'Contest overview' %}</h1>
+    <div class="with-aside">
+        <div class="prose">{% if contest.description %}{{ contest.description|safe }}{% else %}<p class="muted">{% trans 'This contest has no description.' %}</p>{% endif %}</div>
+        <aside class="aside">
+            <section aria-labelledby="h-details">
+                <h2 id="h-details">{% trans 'Details' %}</h2>
+                <dl class="pairs">
+                    <dt>{% trans 'Start date' %}</dt><dd><a href="{{ contest.start_date|date_url }}" target="_blank" rel="noopener">{{ contest.start_date|date:'d/m/Y H:i' }}</a></dd>
+                    <dt>{% trans 'End date' %}</dt><dd><a href="{{ contest.end_date|date_url }}" target="_blank" rel="noopener">{{ contest.end_date|date:'d/m/Y H:i' }}</a></dd>
+                    <dt>{% trans 'Frozen time' %}</dt><dd>{{ contest.frozen_time }} min</dd>
+                    <dt>{% trans 'Death time' %}</dt><dd>{{ contest.death_time }} min</dd>
+                    <dt>{% trans 'Teams' %}</dt><dd>{% if contest.allow_teams %}{% trans 'Yes' %}{% else %}{% trans 'No' %}{% endif %}</dd>
+                    <dt>{% trans 'Rated' %}</dt><dd>{% if contest.rated %}{% trans 'Yes' %}{% else %}{% trans 'No' %}{% endif %}</dd>
+                    <dt>{% trans 'Registration' %}</dt><dd>{% if contest.closed %}{% trans 'Closed' %}{% else %}{% trans 'Open' %}{% endif %}</dd>
+                </dl>
+            </section>
+        </aside>
     </div>
 {% endblock %}
 
 {% block scripts %}
-    {% include 'mog/includes/mathjax' %}
-    {% if contest.is_coming %}
-        <script type="text/javascript" src="{% static 'mog/plugins/flipclock/js/flipclock.min.js' %}"></script>
-        <script type="text/javascript">
-            var clock = $('.clock').FlipClock({{ contest.seconds_until_start }}, {
-                clockFace: 'DailyCounter',
-                countdown: true,
-                callbacks: {
-		        	stop: function() {
-		        		window.location.href="{% url 'mog:contest_problems' contest.id %}";
-		        	}
-		        }
-            });
-
-        </script>
-    {% endif %}
+    <script src="{% static 'mog/js/math.js' %}" data-mathjax="{% static 'mog/plugins/MathJax/MathJax.js' %}"></script>
 {% endblock %}

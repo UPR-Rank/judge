@@ -1,4 +1,4 @@
-{% extends 'mog/base.html' %}
+{% extends 'mog/base_ui.html' %}
 
 {% load security %}
 {% load i18n %}
@@ -6,20 +6,17 @@
 {% block title %}{% trans 'Contests' %}{% endblock %}
 
 {% block content %}
-    <div class="row">
-        <div class="col-md-12">
-            {% if user|can_create_contest %}
-                <a href="{% url 'mog:contest_create' %}" class="btn btn-link pull-right">
-                    <i class="glyphicon glyphicon-pencil"></i> {% trans 'Create contest' %}
-                </a>
-            {% endif %}
-            {% include 'mog/contest/_running_contests.html' %}
-        </div>
-        <div class="col-md-12">
-            {% include 'mog/contest/_coming_contests.html' %}
-        </div>
-        <div class="col-md-12">
-            {% include 'mog/contest/_past_contests.html' %}
-        </div>
+    <div class="page-head">
+        <h1 class="page-title">{% trans 'Contests' %}</h1>
+        {% if user|can_create_contest %}<a href="{% url 'mog:contest_create' %}" class="btn btn-cta">{% trans 'Create contest' %}</a>{% endif %}
     </div>
+
+    <h2 class="section-title">{% trans 'Running Contests' %}</h2>
+    {% if running_contests %}<ul class="contests">{% for contest in running_contests %}{% include 'mog/contest/_contest_row.html' with state='running' %}{% endfor %}</ul>{% else %}<p class="muted">{% trans 'No running contests!' %}</p>{% endif %}
+
+    <h2 class="section-title">{% trans 'Coming Contests' %}</h2>
+    {% if coming_contests %}<ul class="contests">{% for contest in coming_contests %}{% include 'mog/contest/_contest_row.html' with state='coming' %}{% endfor %}</ul>{% else %}<p class="muted">{% trans 'No coming contests!' %}</p>{% endif %}
+
+    <h2 class="section-title">{% trans 'Past Contests' %}</h2>
+    {% if past_contests %}<ul class="contests">{% for contest in past_contests %}{% include 'mog/contest/_contest_row.html' with state='past' %}{% endfor %}</ul>{% else %}<p class="muted">{% trans 'No past contests!' %}</p>{% endif %}
 {% endblock %}

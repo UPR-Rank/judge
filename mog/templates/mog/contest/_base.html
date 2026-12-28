@@ -1,0 +1,40 @@
+{# Marco común de un concurso: nombre, reloj, pestañas y menú de gestión. #}
+{% extends 'mog/base_ui.html' %}
+
+{% load i18n %}
+{% load filters %}
+{% load security %}
+
+{% block title %}{{ contest.name }} | {% block tab_title %}{% endblock %}{% endblock %}
+
+{% block content %}
+    <div class="page-head">
+        <div class="min-w-0">
+            <p class="page-title"><a href="{% url 'mog:contest_problems' contest.id %}">{{ contest.name }}</a>{% if not contest.visible %} <span class="chip">{% trans 'Hidden' %}</span>{% endif %}</p>
+            <div class="contest-state">
+                {% with instance=user|get_instance:contest %}
+                    {% if instance %}{% include 'mog/contest/_clock.html' with c=instance virtual=instance.real|yesno:',1' %}{% else %}{% include 'mog/contest/_clock.html' with c=contest %}{% endif %}
+                {% endwith %}
+            </div>
+        </div>
+        <div class="page-actions">
+            {% include 'mog/contest/_participation.html' %}
+            {% include 'mog/contest/_manage_menu.html' %}
+        </div>
+    </div>
+
+    <nav class="tabs" aria-label="{{ contest.name }}">
+        {% url 'mog:contest_overview' contest.id as u %}<a href="{{ u }}" {% if request.path == u %}aria-current="page"{% endif %}>{% trans 'Overview' %}</a>
+        {% if user|can_see_contest:contest %}
+            {% url 'mog:contest_problems' contest.id as u %}<a href="{{ u }}" {% if request.path == u %}aria-current="page"{% endif %}>{% trans 'Problems' %}</a>
+            {% url 'mog:contest_standing' contest.id as u %}<a href="{{ u }}?group=%3Call%3E" {% if request.path == u %}aria-current="page"{% endif %}>{% trans 'Standing' %}</a>
+            {% url 'mog:contest_submissions' contest.id as u %}<a href="{{ u }}" {% if request.path == u %}aria-current="page"{% endif %}>{% trans 'Submissions' %}</a>
+            {% url 'mog:contest_clarifications' contest.id as u %}<a href="{{ u }}" {% if request.path == u %}aria-current="page"{% endif %}>{% trans 'Clarifications' %}{% if user.is_authenticated %}{% with uc=user|unseen_clarifications:contest %}{% if uc %} <span class="badge-new">{{ uc }}<span class="visually-hidden"> {% trans 'unread' %}</span></span>{% endif %}{% endwith %}{% endif %}</a>
+        {% endif %}
+        {% if contest.rated and contest.is_past %}
+            {% url 'mog:contest_ratings' contest.id as u %}<a href="{{ u }}" {% if request.path == u %}aria-current="page"{% endif %}>{% trans 'Rating changes' %}</a>
+        {% endif %}
+    </nav>
+
+    {% block tab %}{% endblock %}
+{% endblock %}

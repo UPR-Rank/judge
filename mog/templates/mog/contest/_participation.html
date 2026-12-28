@@ -1,0 +1,32 @@
+{# Botón (y su diálogo) para inscribirse, darse de baja o participar de forma virtual. #}
+{% load i18n %}
+{% load security %}
+{% with contest_id=contest.id|stringformat:'d' %}
+{% if user|can_register_for_real:contest %}
+    <button type="button" class="btn btn-cta" data-dialog="register-{{ contest.id }}">{% trans 'Sign up' %}</button>
+    {% trans 'Sign up' as button %}{% trans 'Are you sure you want to participate in this contest ?' as text %}
+    {% url 'mog:contest_register' contest.id as action %}
+    {% include 'mog/includes/_confirm.html' with id='register-'|add:contest_id title=contest.name extra='mog/contest/_team_field.html' %}
+{% elif user|registered_for_real:contest %}
+    {% if contest.is_past %}
+        <span class="muted">{% trans 'Participated' %}</span>
+    {% elif contest.closed %}
+        <span class="muted">{% trans 'You are registered' %}</span>
+    {% else %}
+        <button type="button" class="btn btn-soft" data-dialog="unregister-{{ contest.id }}">{% trans 'Unregister' %}</button>
+        {% trans 'Unregister' as button %}{% trans 'Are you sure you want to un-register participation in this contest ?' as text %}
+        {% url 'mog:contest_remove_registration' contest.id as action %}
+        {% include 'mog/includes/_confirm.html' with id='unregister-'|add:contest_id title=contest.name %}
+    {% endif %}
+{% elif user|can_register_for_virtual:contest %}
+    <button type="button" class="btn btn-soft" data-dialog="register-{{ contest.id }}">{% trans 'Virtual participation' %}</button>
+    {% trans 'Virtual participation' as button %}{% trans 'Are you sure you want to participate in this contest ?' as text %}
+    {% url 'mog:contest_register' contest.id as action %}
+    {% include 'mog/includes/_confirm.html' with id='register-'|add:contest_id title=contest.name extra='mog/contest/_team_field.html' %}
+{% elif user|registered_for_virtual:contest %}
+    <button type="button" class="btn btn-soft" data-dialog="unregister-{{ contest.id }}">{% trans 'Remove virtual participation' %}</button>
+    {% trans 'Remove virtual participation' as button %}{% trans 'Are you sure you want to un-register participation in this contest ?' as text %}
+    {% url 'mog:contest_remove_registration' contest.id as action %}
+    {% include 'mog/includes/_confirm.html' with id='unregister-'|add:contest_id title=contest.name %}
+{% endif %}
+{% endwith %}
