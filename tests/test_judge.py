@@ -23,6 +23,7 @@ from django.test import SimpleTestCase, override_settings
 
 from api.models import Result
 from judging import state, verdicts
+from judging.compilers import compile_submission
 from judging.runner import (
     LARGECONST,
     get_cmd_for_language_safeexec,
@@ -296,6 +297,43 @@ class CheckProblemFolderTestCase(SimpleTestCase):
 
         with override_settings(PROBLEMS_FOLDER=self.problems_folder):
             self.assertFalse(check_problem_folder(self.problem))
+
+
+class CompileAsJudgeTestCase(SimpleTestCase):
+    """The source can make the compiler read files, so it must not be root."""
+
+    def test_compiles_as_judge_and_gives_the_folder_back_to_root(self):
+        folder = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, folder)
+        steps = []
+
+        def fake_compiler(user=None, **kwargs):
+            steps.append(("compile", user))
+            open(os.path.join(folder, "7.exe"), "w").close()
+            return 0, "", ""
+
+        compiler = SimpleNamespace(
+            language="c++",
+            path="g++",
+            arguments="{0} -o {1}",
+            env=None,
+            file_extension="cpp",
+            exec_extension="exe",
+        )
+        submission = SimpleNamespace(id=7, source="", compiler=compiler)
+        with patch("judging.compilers.state"), patch(
+            "judging.compilers.get_submission_folder", return_value=folder
+        ), patch(
+            "judging.compilers.chown_folder",
+            side_effect=lambda _, user: steps.append(("chown", user)),
+        ), patch(
+            "judging.compilers.get_exitcode_stdout_stderr", side_effect=fake_compiler
+        ):
+            self.assertTrue(compile_submission(submission))
+
+        self.assertEqual(
+            steps, [("chown", "judge"), ("compile", "judge"), ("chown", "root")]
+        )
 
 
 class VerdictMappingTestCase(SimpleTestCase):

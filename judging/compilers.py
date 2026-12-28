@@ -5,7 +5,7 @@ import logging as log
 import os
 
 from judging import state
-from judging.sandbox import get_submission_folder
+from judging.sandbox import chown_folder, get_submission_folder
 from judging.utils import get_exitcode_stdout_stderr
 
 
@@ -42,6 +42,11 @@ def compile_submission(submission) -> bool:
     the source is simply run later. A compiler that exits non-zero is not
     treated as a failure on its own: what matters is whether the executable
     exists afterwards.
+
+    The compiler runs as the unprivileged ``judge`` user, because the source
+    can make it read files (``#include``, ``.incbin``) and root can read the
+    settings. The folder goes back to root before anything is executed:
+    otherwise the submission could replace the checker, which root runs.
     """
     log.debug("Compiling submission #%d", submission.id)
     compiler = submission.compiler
@@ -57,12 +62,15 @@ def compile_submission(submission) -> bool:
 
     try:
         env = json.loads(compiler.env) if compiler.env else None
+        chown_folder(submission_folder, "judge")
         code, out, err = get_exitcode_stdout_stderr(
             cmd='"%s" %s'
             % (compiler.path, compiler.arguments.format(src_file, exe_file)),
             cwd=submission_folder,
             env=env,
+            user="judge",
         )
+        chown_folder(submission_folder, "root")
 
         if code != 0:
             # Some error ocurred
