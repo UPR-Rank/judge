@@ -1344,20 +1344,20 @@ msgstr ""
 
 #: mog/templates/registration/login.html:46
 msgid "Forgot Password ?"
-msgstr "Olvidó la contraseña ?"
+msgstr "¿Olvidaste tu contraseña?"
 
 #: mog/templates/registration/login.html:54
 msgid "Or login with"
-msgstr "O entre con"
+msgstr "O entra con"
 
 #: mog/templates/registration/password_change_done.html:5
 msgid "Password changed"
-msgstr "Contraseña"
+msgstr "Contraseña cambiada"
 
 #: mog/templates/registration/password_reset_complete.html:4
 #: mog/templates/registration/password_reset_complete.html:10
 msgid "Password reset successfully"
-msgstr "Reinicio de contraseña exitoso"
+msgstr "Contraseña restablecida"
 
 #: mog/templates/registration/password_reset_complete.html:12
 msgid "Log in"
@@ -1365,24 +1365,11 @@ msgstr "Entrar"
 
 #: mog/templates/registration/password_reset_confirm.html:4
 msgid "Reset password"
-msgstr "Reiniciar contraseña"
-
-#: mog/templates/registration/password_reset_confirm.html:13
-msgid "Reset"
-msgstr "Reiniciar"
-
-#: mog/templates/registration/password_reset_confirm.html:16
-msgid "Password reset failed"
-msgstr "Reinicio de contraseña fallido"
+msgstr "Elegir contraseña nueva"
 
 #: mog/templates/registration/password_reset_done.html:4
 msgid "Password instructions"
-msgstr "Instrucciones para cambio de contraseña"
-
-#: mog/templates/registration/password_reset_done.html:10
-msgid "Email with password reset instructions has been sent."
-msgstr ""
-"Un correo con las instrucciones para reiniciar su contraseña ha sido enviado."
+msgstr "Revisa tu correo"
 
 #: mog/templates/registration/password_reset_email.html:2
 #: mog/templates/registration/password_reset_email.txt:2
@@ -1392,15 +1379,11 @@ msgstr "Resetear contraseña en %(site_name)s"
 
 #: mog/templates/registration/password_reset_form.html:4
 msgid "Password Reset"
-msgstr "Reiniciar contraseña"
-
-#: mog/templates/registration/password_reset_form.html:12
-msgid "Request Reset Password"
-msgstr "Reiniciar contraseña"
+msgstr "Restablecer contraseña"
 
 #: mog/templates/registration/registration_closed.html:5
 msgid "Registration is currently closed."
-msgstr "Registro está cerrado."
+msgstr "El registro está cerrado."
 
 #: mog/templates/registration/registration_complete.html:4
 msgid "Registration complete"
@@ -1408,11 +1391,11 @@ msgstr "Registro completado"
 
 #: mog/templates/registration/registration_complete.html:10
 msgid "You are now registered. Activation email sent."
-msgstr "Ahora usted está registrado. Correo de activación enviado."
+msgstr "Te hemos enviado un correo con el enlace para activar tu cuenta."
 
 #: mog/templates/registration/registration_form.html:32
 msgid "Or register with"
-msgstr "O regístrese con"
+msgstr "O regístrate con"
 
 #: mog/views/checker.py:41 mog/views/checker.py:100 mog/views/submission.py:147
 msgid "Empty source code"
@@ -1991,6 +1974,51 @@ msgstr "Descripción breve"
 
 msgid "Send us the error you found and how to reproduce it step by step. You can also send suggestions or anything else you want to share with us. Attach a screenshot to help us understand your request."
 msgstr "Cuéntanos el error y cómo repetirlo paso a paso. También puedes enviar sugerencias. Una captura de pantalla nos ayuda a entenderlo."
+
+msgid "Practice competitive programming"
+msgstr "Practica programación competitiva"
+
+msgid "Problems, contests and ranking of the Universidad de Pinar del Río. Submit your solution and the judge tells you whether it is correct."
+msgstr "Problemas, concursos y clasificación de la Universidad de Pinar del Río. Envía tu solución y el juez te dice si es correcta."
+
+msgid "Create account"
+msgstr "Crear cuenta"
+
+msgid "View problems"
+msgstr "Ver problemas"
+
+msgid "There are no posts yet."
+msgstr "Todavía no hay publicaciones."
+
+msgid "Change password"
+msgstr "Cambiar contraseña"
+
+msgid "Your new password is ready to use."
+msgstr "Ya puedes usar la contraseña nueva."
+
+msgid "Enter the email of your account and we will send you a link to choose a new password."
+msgstr "Escribe el correo de tu cuenta y te enviaremos un enlace para elegir una contraseña nueva."
+
+msgid "Send link"
+msgstr "Enviar enlace"
+
+msgid "If there is an account with that email, we have sent the instructions to it. Check the spam folder too."
+msgstr "Si hay una cuenta con ese correo, le hemos enviado las instrucciones. Mira también en la carpeta de spam."
+
+msgid "This link is not valid: it was already used or has expired."
+msgstr "Este enlace no es válido: ya se usó o ha caducado."
+
+msgid "Request another link"
+msgstr "Pedir otro enlace"
+
+msgid "I already have an account"
+msgstr "Ya tengo cuenta"
+
+msgid "Activate account"
+msgstr "Activar cuenta"
+
+msgid "Click below to activate your account."
+msgstr "Pulsa el botón para activar tu cuenta."
 
 #~ msgid "Hints"
 #~ msgstr "Pistas"

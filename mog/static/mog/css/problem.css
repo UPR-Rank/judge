@@ -33,16 +33,6 @@
 .statement h2 { margin: 1.5rem 0 .5rem; font-size: 1.0625rem; }
 .statement > .chips { margin-bottom: 1.25rem; }
 .solved { display: inline-flex; align-items: center; gap: .25rem; padding-top: .375rem; color: var(--upr-ac); }
-.prose { line-height: 1.6; overflow-wrap: break-word; }
-.prose[data-markdown] { white-space: pre-wrap; }
-.prose img { max-width: 100%; height: auto; }
-.prose table { display: block; max-width: 100%; overflow-x: auto; margin-bottom: 1rem; }
-.prose :is(th, td) { padding: .25rem .75rem; border: 1px solid var(--bs-border-color); }
-.prose code { padding: .125rem .3125rem; border-radius: .25rem; background: var(--bs-tertiary-bg); color: inherit; }
-.prose pre { padding: .75rem; border-radius: var(--bs-border-radius); background: var(--upr-row); }
-/* El editor visual guarda colores fijos, ilegibles sobre fondo oscuro. */
-[data-bs-theme="dark"] .prose [style] { color: inherit !important; background-color: transparent !important; }
-[data-bs-theme="dark"] .prose img { background: #fff; }
 .sample-head { display: flex; align-items: center; justify-content: space-between; color: var(--bs-secondary-color); font-size: .8125rem; }
 .sample pre { max-height: 20rem; margin: 0 0 .5rem; padding: .625rem .75rem; overflow: auto; border-radius: var(--bs-border-radius); background: var(--upr-row); font-size: .8125rem; }
 .facts { display: flex; flex-wrap: wrap; gap: .25rem 2rem; margin: 1.75rem 0 1rem; padding-block: .75rem; border-block: 1px solid var(--bs-border-color); }

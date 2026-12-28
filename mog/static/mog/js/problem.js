@@ -1,7 +1,6 @@
 // Vista de problema: enunciado, paneles, editor, borrador y seguimiento del veredicto.
 (function () {
     'use strict';
-    var mathjax = document.currentScript.dataset.mathjax;
     var ws = document.querySelector('.ws');
     var wide = matchMedia('(min-width: 992px)');
 
@@ -17,24 +16,6 @@
         });
         el.removeAttribute('data-markdown');
     });
-
-    if (/\$|\\\(|\\\[|\\begin/.test(document.getElementById('description').textContent)) {
-        window.MathJax = {
-            jax: ['input/TeX', 'output/SVG'],
-            extensions: ['tex2jax.js', 'TeX/AMSmath.js', 'TeX/AMSsymbols.js'],
-            tex2jax: {
-                inlineMath: [['$', '$'], ['\\(', '\\)']],
-                displayMath: [['$$', '$$'], ['\\[', '\\]']],
-                processEscapes: true
-            },
-            messageStyle: 'none',
-            showMathMenu: false,
-            menuSettings: { inTabOrder: false }
-        };
-        var script = document.createElement('script');
-        script.src = mathjax;
-        document.head.appendChild(script);
-    }
 
     /* Divisores: ratón, táctil y flechas; el tamaño se recuerda. */
     document.querySelectorAll('[data-split]').forEach(function (split) {

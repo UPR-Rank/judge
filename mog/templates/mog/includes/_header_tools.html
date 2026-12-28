@@ -2,6 +2,7 @@
 {% load filters %}
 {% load security %}
 {% get_current_language as LANGUAGE_CODE %}
+{% url 'auth_login' as login_url %}
 <button type="button" class="icon-btn" data-theme-toggle aria-label="{% trans 'Switch between light and dark theme' %}">
     <svg class="icon only-dark" aria-hidden="true"><use href="#i-sun"/></svg>
     <svg class="icon only-light" aria-hidden="true"><use href="#i-moon"/></svg>
@@ -30,7 +31,7 @@
             {% endif %}
             <li><button type="button" class="dropdown-item" data-dialog="reporter">{% trans 'Report' %}…</button></li>
         {% else %}
-            <li><a class="dropdown-item" href="{% url 'auth_login' %}?next={{ request.get_full_path|urlencode }}">{% trans 'Login' %}</a></li>
+            <li><a class="dropdown-item" href="{{ login_url }}?next={% if request.path == login_url %}{{ next|urlencode }}{% else %}{{ request.get_full_path|urlencode }}{% endif %}">{% trans 'Login' %}</a></li>
             <li><a class="dropdown-item" href="{% url 'registration_register' %}">{% trans 'Register' %}</a></li>
         {% endif %}
         <li><hr class="dropdown-divider"></li>

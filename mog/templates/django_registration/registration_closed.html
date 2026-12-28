@@ -1,6 +1,14 @@
-{% extends "mog/base.html" %}
+{% extends 'registration/_card.html' %}
+
 {% load i18n %}
 
-{% block main %}
-	<p>{% trans "Registration is currently closed." %}</p>
+{% block title %}{% trans 'Register' %}{% endblock %}
+{% block heading %}{% trans 'Register' %}{% endblock %}
+
+{% block card %}
+    <div class="result">
+        <svg class="icon verdict-wa" aria-hidden="true"><use href="#i-cross"/></svg>
+        <p>{% trans 'Registration is currently closed.' %}</p>
+        <a class="btn btn-cta" href="{% url 'auth_login' %}">{% trans 'Log in' %}</a>
+    </div>
 {% endblock %}

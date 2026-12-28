@@ -1,30 +1,47 @@
-{% extends 'mog/base.html' %}
+{% extends 'mog/base_ui.html' %}
 
 {% load static %}
+{% load humanize %}
 {% load i18n %}
-{% load paginator %}
 
-{% block title %}Home{% endblock %}
+{% block title %}{% trans 'Home' %}{% endblock %}
 
 {% block content %}
-    <div class="row">
-        {% for post in posts %}
-            <div class="col-md-12 well bckg-white">
-                {% include 'mog/post/_post.html' with post=post %}
-                <p>
-                    <a href="{% url 'mog:post' post.id post.slug %}" class="no-underline">
-                        {% trans 'Read more' %}
-                    </a>
-                </p>
+    {% if not user.is_authenticated %}
+        <section class="hero">
+            <h1>{% trans 'Practice competitive programming' %}</h1>
+            <p>{% trans 'Problems, contests and ranking of the Universidad de Pinar del Río. Submit your solution and the judge tells you whether it is correct.' %}</p>
+            <div>
+                <a class="btn btn-cta" href="{% url 'registration_register' %}">{% trans 'Create account' %}</a>
+                <a class="btn btn-soft" href="{% url 'mog:problems' %}">{% trans 'View problems' %}</a>
             </div>
-        {% endfor %}
+        </section>
+    {% endif %}
 
-        <div class="col-md-12 text-center">
-            {{ posts|paginate }}
+    <div class="with-aside">
+        <div class="min-w-0">
+            <{% if user.is_authenticated %}h1{% else %}h2{% endif %} class="page-title">{% trans 'Recent posts' %}</{% if user.is_authenticated %}h1{% else %}h2{% endif %}>
+
+            {% for post in posts %}
+                <article class="post">
+                    <h2><a href="{% url 'mog:post' post.id post.slug %}">{{ post.name }}</a></h2>
+                    <small>{% trans 'by' %} <a href="{% url 'mog:user' post.user_id %}">{{ post.user.username }}</a> · <time datetime="{{ post.creation_date|date:'c' }}">{{ post.creation_date|naturaltime }}</time></small>
+                    <div class="prose">{{ post.body|safe|truncatechars_html:800 }}</div>
+                    <a href="{% url 'mog:post' post.id post.slug %}" aria-label="{% trans 'Read more' %}: {{ post.name }}">{% trans 'Read more' %}</a>
+                </article>
+            {% empty %}
+                <div class="empty">
+                    <p>{% trans 'There are no posts yet.' %}</p>
+                    {% if user.is_authenticated %}<a class="btn btn-soft" href="{% url 'mog:problems' %}">{% trans 'View problems' %}</a>{% endif %}
+                </div>
+            {% endfor %}
+
+            {% include 'mog/includes/_pager.html' with page_obj=posts %}
         </div>
+        {% include 'mog/includes/_aside.html' %}
     </div>
 {% endblock %}
 
 {% block scripts %}
-    {% include 'mog/includes/mathjax' %}
+    <script src="{% static 'mog/js/math.js' %}" data-mathjax="{% static 'mog/plugins/MathJax/MathJax.js' %}"></script>
 {% endblock %}

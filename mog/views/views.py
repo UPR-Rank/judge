@@ -13,7 +13,7 @@ from django.shortcuts import render
 from django.template.loader import render_to_string
 from django.views.decorators.cache import cache_page
 
-from api.models import Post
+from api.models import Contest, Post
 
 log = logging.getLogger(__name__)
 
@@ -32,7 +32,16 @@ def index(request):
         posts = paginator.page(1)
     except EmptyPage:
         posts = paginator.page(paginator.num_pages)
-    return render(request, "mog/index.html", {"posts": posts})
+    running, coming, _ = Contest.get_all_contests(request.user)
+    return render(
+        request,
+        "mog/index.html",
+        {
+            "posts": posts,
+            "running_contests": running[:5],
+            "coming_contests": coming[:5],
+        },
+    )
 
 
 def faq(request):

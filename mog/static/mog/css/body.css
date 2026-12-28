@@ -210,26 +210,6 @@ a.problem-tag {
   text-decoration: none;
 }
 
-/* login/register */
-.social-button {
-  text-decoration: none !important;
-  padding: 0 !important;
-  margin: 0 5px 0 5px !important;
-}
-
-.lined-text {
-  width: 100%;
-  text-align: center;
-  border-bottom: 1px solid #999;
-  line-height: 0.1em;
-  margin: 10px 0 20px;
-}
-
-.lined-text span {
-  background: #fff;
-  padding: 0 10px;
-}
-
 /* responsive filter form */
 form.filter {
   display: -webkit-box;

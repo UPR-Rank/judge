@@ -1,0 +1,10 @@
+{# Tarjeta común de entrar, registro y contraseñas. #}
+{% extends 'mog/base_ui.html' %}
+
+{% block content %}
+    <div class="auth">
+        {% include 'mog/includes/_logo.html' %}
+        <h1>{% block heading %}{% endblock %}</h1>
+        {% block card %}{% endblock %}
+    </div>
+{% endblock %}
