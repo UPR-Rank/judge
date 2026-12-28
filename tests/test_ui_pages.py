@@ -5,11 +5,19 @@ from datetime import timedelta
 from pathlib import Path
 
 from django.conf import settings
+from django.contrib.auth.models import User
 from django.core.files.uploadedfile import SimpleUploadedFile
+from django.template.loader import render_to_string
 from django.urls import reverse
 from django.utils import timezone
 
-from api.models import Checker, Clarification, ContestPermission, Result
+from api.models import (
+    Checker,
+    Clarification,
+    ContestPermission,
+    Result,
+    UserProfile,
+)
 from . import FixturedTestCase
 
 
@@ -122,3 +130,10 @@ class UiPagesTestCase(FixturedTestCase):
         )
         self.assertIn("id_question", ids)
         self.assertEqual(len(ids), len(set(ids)))
+
+    def test_avatar_photo_keeps_its_size(self):
+        user = User(pk=7, username="ana")
+        user.profile = UserProfile(user=user, avatar="user/avatar/ana.jpg")
+        html = render_to_string("mog/user/_avatar.html", {"u": user, "size": 30})
+        self.assertIn("<img", html)
+        self.assertIn("--size: 30px", html)
