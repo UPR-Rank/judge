@@ -1,9 +1,12 @@
 """Home and account pages of the redesign (mog/base_ui.html)."""
 
 import re
+from unittest.mock import patch
 
 from django.contrib.auth.models import User
 from django.contrib.auth.tokens import default_token_generator
+from django.core.cache import cache
+from django.test import override_settings
 from django.urls import reverse
 from django.utils.encoding import force_bytes
 from django.utils.http import urlsafe_base64_encode
@@ -113,3 +116,26 @@ class HomeAndAuthPagesTestCase(FixturedTestCase):
         self.assertContains(
             self.client.get(url), 'href="%s"' % reverse("auth_password_reset")
         )
+
+    @override_settings(OPEN_REGISTRATION=True)
+    @patch("mog.registration.ACCOUNTS_PER_IP", 1)
+    def test_open_registration_logs_in_and_limits_by_ip(self):
+        cache.clear()
+        url = reverse("registration_register")
+        page = self.client.get(url)
+        self.assertNotContains(page, "cf-turnstile")
+        self.assertNotContains(page, "/social/login/")
+
+        def sign_up(name, ip):
+            self.client.logout()
+            password = "k3y-of-tests"
+            data = {"username": name, "email": name + "@upr.edu.cu"}
+            data.update(password1=password, password2=password)
+            return self.client.post(url, data, HTTP_X_FORWARDED_FOR="9.9.9.9, " + ip)
+
+        self.assertRedirects(sign_up("one", "1.1.1.1"), "/")
+        user = User.objects.get(username="one")
+        self.assertEqual(self.client.session["_auth_user_id"], str(user.pk))
+        self.assertContains(sign_up("two", "1.1.1.1"), "errorlist nonfield")
+        self.assertFalse(User.objects.filter(username="two").exists())
+        self.assertRedirects(sign_up("three", "2.2.2.2"), "/")

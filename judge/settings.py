@@ -352,6 +352,10 @@ BLOCK_PUBLIC_ACTIONS = config.getboolean(
     "flags", "BLOCK_PUBLIC_ACTIONS", fallback=False
 )
 
+# For a test server without e-mail or captcha keys: accounts work right after
+# signing up, limited per IP, and the pages hide what needs those services.
+OPEN_REGISTRATION = config.getboolean("flags", "OPEN_REGISTRATION", fallback=False)
+
 
 # Activate debug toolbar
 DEBUG_TOOLBAR = config.getboolean("debugging", "DEBUG_TOOLBAR")

@@ -12,6 +12,8 @@
         <button class="btn btn-cta">{% trans 'Create account' %}</button>
     </form>
     <div class="links"><a href="{% url 'auth_login' %}">{% trans 'I already have an account' %}</a></div>
-    <p class="or">{% trans 'Or register with' %}</p>
-    {% include 'mog/includes/_social.html' %}
+    {% if not open_registration %}
+        <p class="or">{% trans 'Or register with' %}</p>
+        {% include 'mog/includes/_social.html' %}
+    {% endif %}
 {% endblock %}

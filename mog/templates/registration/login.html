@@ -13,9 +13,11 @@
         <button class="btn btn-cta">{% trans 'Login' %}</button>
     </form>
     <div class="links">
-        <a href="{% url 'auth_password_reset' %}">{% trans 'Forgot Password ?' %}</a>
+        {% if not open_registration %}<a href="{% url 'auth_password_reset' %}">{% trans 'Forgot Password ?' %}</a>{% endif %}
         <a href="{% url 'registration_register' %}">{% trans 'Create account' %}</a>
     </div>
-    <p class="or">{% trans 'Or login with' %}</p>
-    {% include 'mog/includes/_social.html' %}
+    {% if not open_registration %}
+        <p class="or">{% trans 'Or login with' %}</p>
+        {% include 'mog/includes/_social.html' %}
+    {% endif %}
 {% endblock %}

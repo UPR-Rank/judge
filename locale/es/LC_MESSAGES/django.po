@@ -2368,6 +2368,9 @@ msgstr "Ir al concurso"
 msgid "Pick a problem and submit your solution."
 msgstr "Elige un problema y envía tu solución."
 
+msgid "Too many accounts created from your network. Try again later."
+msgstr "Se han creado demasiadas cuentas desde tu red. Inténtalo más tarde."
+
 #~ msgid "This action cannot be undone."
 #~ msgstr "Esta acción no se puede deshacer."
 

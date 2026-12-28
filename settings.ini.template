@@ -4,6 +4,8 @@ DEBUG_TOOLBAR: true
 
 [flags]
 BLOCK_PUBLIC_ACTIONS: false
+# Test servers only: sign up without captcha or activation e-mail.
+OPEN_REGISTRATION: false
 
 [security]
 # CSRF trusted origins for Django 4.0+ (comma-separated, scheme REQUIRED).

@@ -1,5 +1,6 @@
 from datetime import datetime
 
+from django.conf import settings
 from django.contrib import messages
 from django.urls import reverse
 
@@ -13,6 +14,7 @@ def common(request):
     # it will not be used at all. For instance, neither `top_rated_profiles`
     # nor `recent_modified_posts` are used in the problem detailed view.
     context = {
+        "open_registration": settings.OPEN_REGISTRATION,
         "recent_modified_posts": queries.ten_most_recent_posts(),
         "top_rated_profiles": queries.five_top_rated_profiles(),
     }
