@@ -4,19 +4,6 @@
     var ws = document.querySelector('.ws');
     var wide = matchMedia('(min-width: 992px)');
 
-    /* Enunciado en Markdown. Las fórmulas se apartan para que marked no las altere. */
-    document.querySelectorAll('[data-markdown]').forEach(function (el) {
-        var math = [];
-        var text = el.textContent.replace(
-            /\$\$[\s\S]+?\$\$|\\\[[\s\S]+?\\\]|\\\([\s\S]+?\\\)|\\begin\{(\w+\*?)\}[\s\S]+?\\end\{\1\}|(?<!\\)\$[^$\n]+?\$/g,
-            function (m) { return '@@M' + (math.push(m) - 1) + '@@'; }
-        );
-        el.innerHTML = marked.parse(text).replace(/@@M(\d+)@@/g, function (_, i) {
-            return math[i].replace(/&/g, '&amp;').replace(/</g, '&lt;');
-        });
-        el.removeAttribute('data-markdown');
-    });
-
     /* Divisores: ratón, táctil y flechas; el tamaño se recuerda. */
     document.querySelectorAll('[data-split]').forEach(function (split) {
         var name = split.dataset.split;
@@ -143,24 +130,4 @@
         show('code');
     }
     document.fonts.ready.then(function () { editor.refresh(); });
-
-    /* Mientras el juez trabaja, se vuelve a pedir la página cada vez más despacio. */
-    var delay = 3000;
-    var poll = function () {
-        if (!document.querySelector('[data-pending]')) { return; }
-        setTimeout(function () {
-            fetch(location.pathname).then(function (response) {
-                if (!response.ok) { throw new Error(response.status); }
-                return response.text();
-            }).then(function (html) {
-                var page = new DOMParser().parseFromString(html, 'text/html');
-                document.querySelectorAll('[data-live]').forEach(function (el) {
-                    var fresh = page.querySelector('[data-live="' + el.dataset.live + '"]');
-                    if (fresh && fresh.innerHTML !== el.innerHTML) { el.innerHTML = fresh.innerHTML; }
-                });
-            }).catch(function () { /* sin red: se reintenta */ }).then(poll);
-        }, delay);
-        delay = Math.min(delay * 1.5, 30000);
-    };
-    poll();
 })();

@@ -11,6 +11,7 @@
 {% block styles %}
     <link rel="stylesheet" href="{% static 'mog/plugins/codemirror/lib/codemirror.css' %}">
     {% if user.profile.theme %}<link rel="stylesheet" href="{% static user|theme_url %}">{% endif %}
+    <link rel="stylesheet" href="{% static 'mog/css/code.css' %}">
     <link rel="stylesheet" href="{% static 'mog/css/problem.css' %}">
 {% endblock %}
 
@@ -230,32 +231,18 @@
 </div>
 
 {% if user|is_admin %}
-    <dialog id="remove-problem" class="dialog" aria-labelledby="remove-title">
-        <h2 id="remove-title">{% trans 'Delete Problem' %}</h2>
-        <p>{% trans 'If you remove this problem all submissions related with it will be removed too.' %}</p>
-        <form action="{% url 'mog:problem_remove' problem.id %}" method="post">
-            {% csrf_token %}
-            <button type="submit" class="btn btn-soft" formmethod="dialog" autofocus>{% trans 'Cancel' %}</button>
-            <button type="submit" class="btn btn-danger">{% trans 'Remove problem' %}</button>
-        </form>
-    </dialog>
+    {% url 'mog:problem_remove' problem.id as action %}
+    {% trans 'Delete Problem' as title %}
+    {% trans 'If you remove this problem all submissions related with it will be removed too.' as text %}
+    {% trans 'Remove problem' as button %}
+    {% include 'mog/includes/_confirm.html' with id='remove-problem' danger=True %}
 {% endif %}
 {% endblock %}
 
 {% block scripts %}
-    {% if not problem.is_html %}<script src="{% static 'mog/vendor/marked-12.0.2/marked.min.js' %}"></script>{% endif %}
-    <script src="{% static 'mog/plugins/codemirror/lib/codemirror.js' %}"></script>
-    <script src="{% static 'mog/plugins/codemirror/addon/edit/matchbrackets.js' %}"></script>
-    <script src="{% static 'mog/plugins/codemirror/addon/edit/closebrackets.js' %}"></script>
-    <script src="{% static 'mog/plugins/codemirror/addon/selection/active-line.js' %}"></script>
-    <script src="{% static 'mog/plugins/codemirror/mode/clike/clike.js' %}"></script>
-    <script src="{% static 'mog/plugins/codemirror/mode/pascal/pascal.js' %}"></script>
-    <script src="{% static 'mog/plugins/codemirror/mode/python/python.js' %}"></script>
-    <script src="{% static 'mog/plugins/codemirror/mode/mllike/mllike.js' %}"></script>
-    <script src="{% static 'mog/plugins/codemirror/mode/sql/sql.js' %}"></script>
-    <script src="{% static 'mog/plugins/codemirror/mode/gas/gas.js' %}"></script>
-    <script src="{% static 'mog/plugins/codemirror/mode/javascript/javascript.js' %}"></script>
-    <script src="{% static 'mog/plugins/codemirror/mode/haskell/haskell.js' %}"></script>
+    {% if not problem.is_html %}<script src="{% static 'mog/vendor/marked-12.0.2/marked.min.js' %}"></script>
+    <script src="{% static 'mog/js/markdown.js' %}"></script>{% endif %}
+    {% include 'mog/includes/_codemirror.html' %}
     <script src="{% static 'mog/js/problem.js' %}"></script>
     <script src="{% static 'mog/js/math.js' %}" data-mathjax="{% static 'mog/plugins/MathJax/MathJax.js' %}"></script>
 {% endblock %}

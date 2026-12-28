@@ -1,3 +1,1 @@
-{% load filters %}
-
-<strong><a class="user" href="{% url 'mog:user' user.id %}" style="color: black;">{{ team.name }}</a></strong>
+<a class="user" href="{% url 'mog:user' user.id %}">{{ team.name }}</a>

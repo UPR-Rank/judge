@@ -305,7 +305,7 @@ msgstr "dijo"
 
 #: mog/templates/mog/comment/_edit_comment.html:19
 msgid "Body"
-msgstr "Contenido"
+msgstr "Texto"
 
 #: mog/templates/mog/comment/_edit_comment.html:25
 #: mog/templates/mog/comment/_remove_comment.html:23
@@ -401,7 +401,7 @@ msgstr "No se han registrado concursantes para este concurso"
 #: mog/templates/mog/contest/_unregister.html:10
 #: mog/templates/mog/contest/registration.html:204
 msgid "Unregister"
-msgstr "Eliminar participación"
+msgstr "Anular inscripción"
 
 #: mog/templates/mog/contest/_coming_contests.html:53
 #: mog/templates/mog/contest/_past_contests.html:51
@@ -448,10 +448,8 @@ msgid "No coming contests!"
 msgstr "No hay concursos futuros!"
 
 #: mog/templates/mog/contest/_edit_group_modal.html:11
-#, fuzzy
-#| msgid "Group"
 msgid "Edit Group"
-msgstr "Grupo"
+msgstr "Cambiar grupo"
 
 #: mog/templates/mog/contest/_edit_group_modal.html:21
 #: mog/templates/mog/contest/_edit_instance_team_modal.html:23
@@ -476,14 +474,12 @@ msgstr ""
 #: mog/templates/mog/contest/_edit_instance_team_modal.html:50
 #: mog/templates/mog/contest/_edit_instance_user_modal.html:32
 msgid "Render team description only"
-msgstr ""
+msgstr "Mostrar solo la descripción del equipo"
 
 #: mog/templates/mog/contest/_edit_instance_team_modal.html:58
 #: mog/templates/mog/contest/_edit_instance_user_modal.html:40
-#, fuzzy
-#| msgid "Inactive"
 msgid "Is active"
-msgstr "Inactivo"
+msgstr "Activo"
 
 #: mog/templates/mog/contest/_edit_instance_user_modal.html:12
 #, fuzzy
@@ -510,7 +506,7 @@ msgstr "(Virtual)"
 #: mog/templates/mog/contest/standing.html:94
 #: mog/templates/mog/contest/standing.html:111
 msgid "Ended (Frozen)"
-msgstr ""
+msgstr "Finalizado (congelado)"
 
 #: mog/templates/mog/contest/_left.html:46
 #: mog/templates/mog/contest/_left.html:71
@@ -527,7 +523,7 @@ msgstr "Más adelante"
 #: mog/templates/mog/contest/_left.html:85
 #: mog/templates/mog/contest/overview.html:12
 msgid "Overview"
-msgstr ""
+msgstr "Información"
 
 #: mog/templates/mog/contest/_left.html:96
 #: mog/templates/mog/contest/standing.html:7
@@ -554,17 +550,13 @@ msgstr "Clarificaciones"
 #: mog/templates/mog/contest/_left.html:139
 #: mog/templates/mog/contest/rating_changes.html:7
 #: mog/templates/mog/contest/rating_changes.html:18
-#, fuzzy
-#| msgid "Rating"
 msgid "Rating changes"
-msgstr "Clasificación"
+msgstr "Cambios de rating"
 
 #: mog/templates/mog/contest/_left.html:155
 #: mog/templates/mog/contest/_running_contests.html:35
-#, fuzzy
-#| msgid "No user to register"
 msgid "You are registered"
-msgstr "Ningún usuario para registrar"
+msgstr "Estás inscrito"
 
 #: mog/templates/mog/contest/_left.html:168
 #: mog/templates/mog/contest/_past_contests.html:34
@@ -574,7 +566,7 @@ msgstr "Participación virtual"
 #: mog/templates/mog/contest/_left.html:175
 #: mog/templates/mog/contest/_past_contests.html:40
 msgid "Remove virtual participation"
-msgstr "Eliminar participación virtual"
+msgstr "Quitar participación virtual"
 
 #: mog/templates/mog/contest/_left.html:189
 msgid "Edit contest"
@@ -584,15 +576,13 @@ msgstr "Editar concurso"
 #: mog/templates/mog/contest/manage.html:8
 #: mog/templates/mog/contest/manage.html:20
 msgid "Import Teams"
-msgstr ""
+msgstr "Importar equipos"
 
 #: mog/templates/mog/contest/_left.html:209
 #: mog/templates/mog/contest/permission.html:7
 #: mog/templates/mog/contest/permission.html:19
-#, fuzzy
-#| msgid "My submissions"
 msgid "Manage Permissions"
-msgstr "Mis envíos"
+msgstr "Permisos"
 
 #: mog/templates/mog/contest/_left.html:216
 #: mog/templates/mog/contest/_left.html:249
@@ -619,13 +609,11 @@ msgstr "Mostrar etiquetas"
 
 #: mog/templates/mog/contest/_left.html:287
 msgid "Select group to show or download"
-msgstr ""
+msgstr "Grupo que se muestra o descarga"
 
 #: mog/templates/mog/contest/_left.html:307
-#, fuzzy
-#| msgid "Show tags"
 msgid "Show"
-msgstr "Mostrar etiquetas"
+msgstr "Mostrar"
 
 #: mog/templates/mog/contest/_past_contests.html:5
 msgid "Past Contests"
@@ -644,14 +632,8 @@ msgid "Are you sure you want to participate in this contest ?"
 msgstr "Estás seguro que desea participar en este concurso ?"
 
 #: mog/templates/mog/contest/_register.html:17
-msgid ""
-"If you select a team then virtual participation for other team members will "
-"be disabled. So, pick one if and only if your teammates are ready to compete "
-"with you."
-msgstr ""
-"Si selecciona un equipo, entonces la participación virtual de los otros "
-"miembros estará desabilitada. Por esto, seleccione esta opción si sus "
-"compañeros de equipo están listos para competir con usted."
+msgid "If you select a team then virtual participation for other team members will be disabled. So, pick one if and only if your teammates are ready to compete with you."
+msgstr "Si eliges un equipo, sus demás miembros ya no podrán participar de forma virtual. Elígelo solo si van a competir contigo."
 
 #: mog/templates/mog/contest/_running_contests.html:5
 msgid "Running Contests"
@@ -691,7 +673,7 @@ msgstr "No hay clarificaciones todavía!"
 
 #: mog/templates/mog/contest/clarifications.html:120
 msgid "Optional"
-msgstr ""
+msgstr "opcional"
 
 #: mog/templates/mog/contest/clarifications.html:131
 #: mog/templates/mog/post/detail.html:99
@@ -710,50 +692,40 @@ msgstr "Crear concurso"
 #: mog/templates/mog/contest/manage.html:33
 #: mog/templates/mog/contest/manage.html:39
 msgid "Import Baylor"
-msgstr ""
+msgstr "Importar de Baylor"
 
 #: mog/templates/mog/contest/manage.html:47
 #: mog/templates/mog/contest/manage.html:53
 msgid "Import Guest"
-msgstr ""
+msgstr "Importar equipos invitados"
 
 #: mog/templates/mog/contest/manage.html:63
-#, fuzzy
-#| msgid "Forgot Password ?"
 msgid "Export Team Passwords"
-msgstr "Olvidó la contraseña ?"
+msgstr "Exportar contraseñas de equipos"
 
 #: mog/templates/mog/contest/overview.html:24
-#, fuzzy
-#| msgid "Contest"
 msgid "Contest overview"
-msgstr "Concurso"
+msgstr "Información del concurso"
 
 #: mog/templates/mog/contest/overview.html:56
-#, fuzzy
-#| msgid "Start Date"
 msgid "Start date"
-msgstr "Fecha de inicio"
+msgstr "Inicio"
 
 #: mog/templates/mog/contest/overview.html:64
 msgid "End date"
-msgstr ""
+msgstr "Fin"
 
 #: mog/templates/mog/contest/overview.html:72
 #: mog/templates/mog/contest/standing.html:87
 #: mog/templates/mog/contest/standing.html:107
-#, fuzzy
-#| msgid "(Frozen time)"
 msgid "Frozen time"
-msgstr "(Tiempo congelado)"
+msgstr "Congelado"
 
 #: mog/templates/mog/contest/overview.html:80
 #: mog/templates/mog/contest/standing.html:85
 #: mog/templates/mog/contest/standing.html:105
-#, fuzzy
-#| msgid "(Death time)"
 msgid "Death time"
-msgstr "(Tiempo muerto)"
+msgstr "Tiempo muerto"
 
 #: mog/templates/mog/contest/overview.html:100
 msgid "Rated"
@@ -765,25 +737,23 @@ msgstr ""
 
 #: mog/templates/mog/contest/permission.html:37
 msgid "Import Permissions"
-msgstr ""
+msgstr "Importar permisos"
 
 #: mog/templates/mog/contest/permission.html:45
 msgid "Assign New User Permissions"
-msgstr ""
+msgstr "Asignar permisos a usuarios"
 
 #: mog/templates/mog/contest/permission.html:52
 msgid "Observer"
-msgstr ""
+msgstr "Observador"
 
 #: mog/templates/mog/contest/permission.html:58
 msgid "Judge"
-msgstr ""
+msgstr "Juez"
 
 #: mog/templates/mog/contest/permission.html:67
-#, fuzzy
-#| msgid "All submissions"
 msgid "Assign Permissions"
-msgstr "Todos los envíos"
+msgstr "Asignar permisos"
 
 #: mog/templates/mog/contest/permission.html:81
 #: mog/templates/mog/contest/rating_changes.html:25
@@ -794,11 +764,11 @@ msgstr "Usuario"
 
 #: mog/templates/mog/contest/permission.html:82
 msgid "Role"
-msgstr ""
+msgstr "Rol"
 
 #: mog/templates/mog/contest/permission.html:83
 msgid "Granted"
-msgstr ""
+msgstr "Concedido"
 
 #: mog/templates/mog/contest/problems.html:76
 msgid "No problems included yet!"
@@ -811,29 +781,23 @@ msgstr "Posición"
 
 #: mog/templates/mog/contest/rating_changes.html:27
 msgid "Expected"
-msgstr ""
+msgstr "Esperado"
 
 #: mog/templates/mog/contest/rating_changes.html:28
-#, fuzzy
-#| msgid "Rating"
 msgid "Old rating"
-msgstr "Clasificación"
+msgstr "Rating anterior"
 
 #: mog/templates/mog/contest/rating_changes.html:29
-#, fuzzy
-#| msgid "Rating"
 msgid "New rating"
-msgstr "Clasificación"
+msgstr "Rating nuevo"
 
 #: mog/templates/mog/contest/rating_changes.html:30
 msgid "Change"
 msgstr ""
 
 #: mog/templates/mog/contest/registration.html:34
-#, fuzzy
-#| msgid "Register user"
 msgid "Register users"
-msgstr "Registrar usuario"
+msgstr "Inscribir usuarios"
 
 #: mog/templates/mog/contest/registration.html:54
 #, fuzzy
@@ -842,10 +806,8 @@ msgid "Register Users"
 msgstr "Registrar usuario"
 
 #: mog/templates/mog/contest/registration.html:63
-#, fuzzy
-#| msgid "Register team"
 msgid "Register teams"
-msgstr "Registrar equipo"
+msgstr "Inscribir equipos"
 
 #: mog/templates/mog/contest/registration.html:83
 #, fuzzy
@@ -854,18 +816,16 @@ msgid "Register Teams"
 msgstr "Registrar equipo"
 
 #: mog/templates/mog/contest/registration.html:97
-#, fuzzy
-#| msgid "Unregister"
 msgid "Unregister all selected"
-msgstr "Eliminar participación"
+msgstr "Anular las inscripciones seleccionadas"
 
 #: mog/templates/mog/contest/registration.html:103
 msgid "Disable all selected"
-msgstr ""
+msgstr "Deshabilitar los seleccionados"
 
 #: mog/templates/mog/contest/registration.html:109
 msgid "Enable all selected"
-msgstr ""
+msgstr "Habilitar los seleccionados"
 
 #: mog/templates/mog/contest/registration.html:113
 msgid "Edit Group all selected"
@@ -885,11 +845,11 @@ msgstr "Acción"
 
 #: mog/templates/mog/contest/registration.html:178
 msgid "Enabled"
-msgstr ""
+msgstr "Habilitado"
 
 #: mog/templates/mog/contest/registration.html:180
 msgid "Disabled"
-msgstr ""
+msgstr "Deshabilitado"
 
 #: mog/templates/mog/contest/standing.html:159
 msgid "Show all groups"
@@ -1250,7 +1210,7 @@ msgstr "Aceptados"
 
 #: mog/templates/mog/user/edit.html:20
 msgid "Email"
-msgstr ""
+msgstr "Correo electrónico"
 
 #: mog/templates/mog/user/index.html:43
 msgid "ACC"
@@ -2020,8 +1980,383 @@ msgstr "Activar cuenta"
 msgid "Click below to activate your account."
 msgstr "Pulsa el botón para activar tu cuenta."
 
-#~ msgid "Hints"
-#~ msgstr "Pistas"
+msgid "General"
+msgstr "General"
+
+msgid "Not answered yet."
+msgstr "Aún sin respuesta."
+
+msgid "New clarification"
+msgstr "Nueva clarificación"
+
+msgid "Visible to everyone"
+msgstr "Visible para todos"
+
+msgid "This contest has no description."
+msgstr "Este concurso no tiene descripción."
+
+msgid "Details"
+msgstr "Detalles"
+
+msgid "Solved by"
+msgstr "Resuelto por"
+
+msgid "Difference"
+msgstr "Diferencia"
+
+msgid "participants"
+msgstr "participantes"
+
+msgid "Virtual"
+msgstr "Virtual"
+
+msgid "First of all to solve it"
+msgstr "Primero en resolverlo"
+
+msgid "First of the group"
+msgstr "Primero del grupo"
+
+msgid "Failed attempts"
+msgstr "Intentos fallidos"
+
+msgid "Waiting for the result"
+msgstr "Resultado pendiente u oculto"
+
+msgid "Rejudge"
+msgstr "Volver a juzgar"
+
+msgid "No submissions to show."
+msgstr "No hay envíos que mostrar."
+
+msgid "unread"
+msgstr "sin leer"
+
+msgid "Elapsed time"
+msgstr "Tiempo transcurrido"
+
+msgid "Starts in"
+msgstr "Empieza en"
+
+msgid "Registration closed"
+msgstr "Inscripción cerrada"
+
+msgid "Registration open"
+msgstr "Inscripción abierta"
+
+msgid "Rate contest"
+msgstr "Calcular rating"
+
+msgid "Force rate contest"
+msgstr "Forzar cálculo de rating"
+
+msgid "Unrate contest"
+msgstr "Deshacer rating"
+
+msgid "Get stats"
+msgstr "Estadísticas"
+
+msgid "Export ranking CSV"
+msgstr "Exportar clasificación (CSV)"
+
+msgid "Export Baylor"
+msgstr "Exportar Baylor"
+
+msgid "Export submissions"
+msgstr "Exportar envíos"
+
+msgid "Open neoSaris"
+msgstr "Abrir neoSaris"
+
+msgid "Download JSON"
+msgstr "Descargar JSON"
+
+msgid "Sign up"
+msgstr "Inscribirse"
+
+msgid "Participate as"
+msgstr "Participar como"
+
+msgid "Individual"
+msgstr "Individual"
+
+msgid "All problems"
+msgstr "Todos los problemas"
+
+msgid "All results"
+msgstr "Todos los resultados"
+
+msgid "All languages"
+msgstr "Todos los lenguajes"
+
+msgid "See as a table"
+msgstr "Ver como tabla"
+
+msgid "Solved problems"
+msgstr "Problemas resueltos"
+
+msgid "All institutions"
+msgstr "Todas las instituciones"
+
+msgid "% ACC"
+msgstr "% aceptados"
+
+msgid "No users to show!"
+msgstr "No hay usuarios que mostrar"
+
+msgid "Feedbacks"
+msgstr "Avisos y sugerencias"
+
+msgid "Assigned to"
+msgstr "Asignado a"
+
+msgid "In progress"
+msgstr "En curso"
+
+msgid "Any status"
+msgstr "Cualquier estado"
+
+msgid "Created by"
+msgstr "Enviado por"
+
+msgid "No feedback!"
+msgstr "No hay avisos"
+
+msgid "Create checker"
+msgstr "Crear checker"
+
+msgid "Or upload a file"
+msgstr "O sube un archivo"
+
+msgid "Checkers"
+msgstr "Checkers"
+
+msgid "problems"
+msgstr "problemas"
+
+msgid "Copy code"
+msgstr "Copiar código"
+
+msgid "Libraries"
+msgstr "Bibliotecas"
+
+msgid "Message"
+msgstr "Mensaje"
+
+msgid "Create post"
+msgstr "Crear publicación"
+
+msgid "Show in main page"
+msgstr "Mostrar en la portada"
+
+msgid "Comments"
+msgstr "Comentarios"
+
+msgid "Comment"
+msgstr "Comentario"
+
+msgid "No comments yet."
+msgstr "Aún no hay comentarios."
+
+msgid "No results"
+msgstr "Sin resultados"
+
+msgid "Format"
+msgstr "Formato"
+
+msgid "Bold"
+msgstr "Negrita"
+
+msgid "Italic"
+msgstr "Cursiva"
+
+msgid "Underline"
+msgstr "Subrayado"
+
+msgid "Heading"
+msgstr "Título"
+
+msgid "Paragraph"
+msgstr "Párrafo"
+
+msgid "List"
+msgstr "Lista"
+
+msgid "Numbered list"
+msgstr "Lista numerada"
+
+msgid "Link address"
+msgstr "Dirección del enlace"
+
+msgid "Link"
+msgstr "Enlace"
+
+msgid "Image"
+msgstr "Imagen"
+
+msgid "Clear format"
+msgstr "Quitar formato"
+
+msgid "Preview"
+msgstr "Vista previa"
+
+msgid "No tests!"
+msgstr "No hay pruebas"
+
+msgid "Tests"
+msgstr "Pruebas"
+
+msgid "Edit Test Cases"
+msgstr "Editar casos de prueba"
+
+msgid "Sample Inputs"
+msgstr "Entradas de ejemplo"
+
+msgid "Add files"
+msgstr "Añadir archivos"
+
+msgid "Sample Outputs"
+msgstr "Salidas de ejemplo"
+
+msgid "Inputs"
+msgstr "Entradas"
+
+msgid "Outputs"
+msgstr "Salidas"
+
+msgid "Working, please wait…"
+msgstr "Procesando, espera…"
+
+msgid "Upload"
+msgstr "Subir"
+
+msgid "Checker"
+msgstr "Checker"
+
+msgid "Edit problem checker"
+msgstr "Checker del problema"
+
+msgid "Search by username, first name or last name"
+msgstr "Busca por usuario, nombre o apellidos"
+
+msgid "Search by name, description or institution"
+msgstr "Busca por nombre, descripción o institución"
+
+msgid "selected"
+msgstr "seleccionados"
+
+msgid "Enable"
+msgstr "Habilitar"
+
+msgid "Disable"
+msgstr "Deshabilitar"
+
+msgid "Last login"
+msgstr "Último acceso hace"
+
+msgid "Never logged in"
+msgstr "Nunca ha entrado"
+
+msgid "Select all"
+msgstr "Seleccionar todo"
+
+msgid "Select"
+msgstr "Seleccionar"
+
+msgid "Are you sure you want to import these teams?"
+msgstr "¿Seguro que quieres importar estos equipos?"
+
+msgid "Export Permissions"
+msgstr "Exportar permisos"
+
+msgid "Are you sure you want to import these permissions?"
+msgstr "¿Seguro que quieres importar estos permisos?"
+
+msgid "If empty, the group of the contest is used"
+msgstr "Si lo dejas vacío se usa el grupo del concurso"
+
+msgid "Set this institution on every member too"
+msgstr "Poner también esta institución a cada miembro"
+
+msgid "This changes the profile of all the members of the team."
+msgstr "Cambia el perfil de todos los miembros del equipo."
+
+msgid "Shows the team without its members; the description appears on hover."
+msgstr "Muestra el equipo sin sus miembros; la descripción aparece al pasar el ratón."
+
+msgid "Only active participants can submit."
+msgstr "Solo los participantes activos pueden enviar."
+
+msgid "Are you sure you want to unregister this participant?"
+msgstr "¿Seguro que quieres anular esta inscripción?"
+
+msgid "The group of all the selected participants will change."
+msgstr "Cambiará el grupo de todos los participantes seleccionados."
+
+msgid "They will be able to submit to this contest."
+msgstr "Podrán enviar soluciones a este concurso."
+
+msgid "They will not be able to submit to this contest."
+msgstr "No podrán enviar soluciones a este concurso."
+
+msgid "Their registration in this contest will be removed."
+msgstr "Se eliminará su inscripción en este concurso."
+
+msgid "Meta description"
+msgstr "Descripción para redes sociales"
+
+msgid "Meta image"
+msgstr "Imagen para redes sociales"
+
+msgid "Visible"
+msgstr "Visible"
+
+msgid "Frozen time (minutes)"
+msgstr "Tiempo congelado (minutos)"
+
+msgid "Death time (minutes)"
+msgstr "Tiempo muerto (minutos)"
+
+msgid "Only for students of"
+msgstr "Solo para estudiantes de"
+
+msgid "Closed registration"
+msgstr "Inscripción cerrada"
+
+msgid "Allow teams"
+msgstr "Permitir equipos"
+
+msgid "Hints"
+msgstr "Pistas"
+
+msgid "Time limit (s)"
+msgstr "Límite de tiempo (s)"
+
+msgid "Memory limit (MB)"
+msgstr "Límite de memoria (MB)"
+
+msgid "JSON with memory & time limit per compiler"
+msgstr "JSON con límites de memoria y tiempo por compilador"
+
+msgid "Position"
+msgstr "Posición"
+
+msgid "Balloon color"
+msgstr "Color del globo"
+
+msgid "Letter color"
+msgstr "Color de la letra"
+
+msgid "Compilers"
+msgstr "Compiladores"
+
+msgid "Upload file"
+msgstr "Archivo"
+
+msgid "Prefix"
+msgstr "Prefijo"
+
+msgid "Include pending teams"
+msgstr "Incluir equipos pendientes"
 
 #~ msgid "This action cannot be undone."
 #~ msgstr "Esta acción no se puede deshacer."

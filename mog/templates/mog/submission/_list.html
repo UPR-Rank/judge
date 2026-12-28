@@ -2,98 +2,57 @@
 {% load security %}
 {% load filters %}
 
-<table class="table table-bordered">
-    <thead>
-        <tr>
-            <th class="text-center cell-small">Id</th>
-            <th class="text-center">{% trans 'Date'%}</th>
-            <th class="text-center">{% trans 'User' %}</th>
-            <th class="text-center">{% trans 'Problem' %}</th>
-            <th class="text-center">{% trans 'Result' %}</th>
-            <th class="text-center">{% trans 'Time' %}</th>
-            <th class="text-center">{% trans 'Mem' %}</th>
-            <th class="text-center">{% trans 'Lang' %}</th>
-        </tr>
-    </thead>
-    <tbody>
-        {% for submission in submissions %}
-            {% if user == submission.user %}
-                <tr class="info">
-            {% else %}
+{% if submissions %}
+    <div class="table-wrap">
+        <table class="data submissions">
+            <caption class="visually-hidden">{% trans 'Submissions' %}</caption>
+            <thead>
                 <tr>
-            {% endif %}
-            {% with show_source=user|can_see_code_of:submission %}
-                {% with show_details=user|can_see_details_of:submission %}
-                    <td class="text-center">
-                        <small>
-                            {% if show_source %}
-                                <a href="{% url 'mog:submission' submission.id %}" class="no-underline">{{ submission.id }}</a>
-                            {% else %}
-                                {{ submission.id }}
-                            {% endif %}
-                            {% if user|can_rejudge:submission %}
-                                <form action="{% url 'mog:submission_rejudge' submission.id %}" method="post">
-                                    {% csrf_token %}
-                                    <input type="hidden" value="{{ submission.id }}">
-                                    <a href="javascript:;" onclick="this.parentNode.submit();">
-                                        <span class="glyphicon glyphicon-refresh"></span>
-                                    </a>
-                                </form>
-                            {% endif %}
-                        </small>
-                    </td>
-                    <td class="text-center">
-                        <small>{{ submission.date|date:"d/m/Y G:i:s"}}</small>
-                    </td>
-                    <td class="text-center">
-                        {% if submission.instance.team %}
-                            {% include 'mog/team/_team_link.html' with user=submission.user team=submission.instance.team %}
-                        {% else %}
-                            {% include 'mog/user/_link.html' with user=submission.user %}
-                        {% endif %}
-                    </td>
-                    <td>
-                        <a href="{% url 'mog:problem' submission.problem.id submission.problem.slug %}"
-                           class="no-underline">{{ submission.problem.full_title }}</a>
-                        {% if submission.hidden %}
-                            (Hidden)
-                        {% endif %}
-                    </td>
-                    <td class="text-center">
-                        {% if show_details %}
-                            {% include 'mog/result/_colorized.html' with result=submission.result %}
-                        {% else %}
-                            -----
-                        {% endif %}
-                    </td>
-                    <td class="text-center">
-                        <small>
-                            {% if show_details %}
-                                {{ submission.execution_time }}
-                            {% else %}
-                                -----
-                            {% endif %}
-                        </small>
-                    </td>
-                    <td class="text-center">
-                        <small>
-                            {% if show_details %}
-                                {{ submission.memory_used|format_memory }}
-                            {% else %}
-                                -----
-                            {% endif %}
-                        </small>
-                    </td>
-                    <td class="text-center">
-                        <small>
-                            {{ submission.compiler.name }}
-                        </small>
-                    </td>
-                {% endwith %}
-            {% endwith %}
-            </tr>
-        {% empty %}
-            <tr><td colspan="8">No submissions!</td></tr>
-        {% endfor %}
-    </tbody>
-</table>
+                    <th scope="col">Id</th>
+                    <th scope="col">{% trans 'Result' %}</th>
+                    <th scope="col">{% trans 'Problem' %}</th>
+                    <th scope="col">{% trans 'User' %}</th>
+                    <th scope="col">{% trans 'Language' %}</th>
+                    <th scope="col" class="num">{% trans 'Time' %}</th>
+                    <th scope="col" class="num">{% trans 'Memory' %}</th>
+                    <th scope="col" class="num">{% trans 'Date' %}</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for submission in submissions %}
+                    {% with show_source=user|can_see_code_of:submission show_details=user|can_see_details_of:submission %}
+                        <tr {% if user == submission.user %}class="mine"{% endif %}>
+                            <td class="text-nowrap">
+                                {% if show_source %}<a href="{% url 'mog:submission' submission.id %}">{{ submission.id }}</a>{% else %}{{ submission.id }}{% endif %}
+                                {% if user|can_rejudge:submission %}
+                                    <form action="{% url 'mog:submission_rejudge' submission.id %}" method="post" class="d-inline">
+                                        {% csrf_token %}
+                                        <button class="icon-btn" aria-label="{% trans 'Rejudge' %} {{ submission.id }}" title="{% trans 'Rejudge' %}"><svg class="icon" aria-hidden="true"><use href="#i-history"/></svg></button>
+                                    </form>
+                                {% endif %}
+                            </td>
+                            <td>{% if show_details %}{% include 'mog/result/_colorized.html' with result=submission.result %}{% else %}<span class="muted">{% trans 'Hidden result' %}</span>{% endif %}</td>
+                            <td>
+                                <a href="{% url 'mog:problem' submission.problem.id submission.problem.slug %}">{{ submission.problem.full_title }}</a>
+                                {% if submission.hidden %}<span class="chip">{% trans 'Hidden' %}</span>{% endif %}
+                            </td>
+                            <td>
+                                {% if submission.instance.team %}
+                                    {% include 'mog/team/_team_link.html' with user=submission.user team=submission.instance.team %}
+                                {% else %}
+                                    {% include 'mog/user/_link.html' with user=submission.user %}
+                                {% endif %}
+                            </td>
+                            <td>{{ submission.compiler.name }}</td>
+                            <td class="num">{% if show_details %}{{ submission.execution_time }} ms{% else %}–{% endif %}</td>
+                            <td class="num">{% if show_details %}{{ submission.memory_used|format_memory }}{% else %}–{% endif %}</td>
+                            <td class="num muted text-nowrap">{{ submission.date|date:"d/m/Y H:i:s" }}</td>
+                        </tr>
+                    {% endwith %}
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% else %}
+    <p class="empty">{% trans 'No submissions to show.' %}</p>
+{% endif %}

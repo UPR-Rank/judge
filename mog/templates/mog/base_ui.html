@@ -1,4 +1,4 @@
-{# Base del rediseño (Bootstrap 5 local, sin CDN ni jQuery). Las pantallas sin migrar siguen en mog/base.html. #}
+{# Base de todas las páginas (Bootstrap 5 local, sin CDN ni jQuery). #}
 {% load static %}
 {% load i18n %}
 {% get_current_language as LANGUAGE_CODE %}
@@ -30,7 +30,8 @@
         <a class="skip-link" href="#main">{% trans 'Skip to content' %}</a>
 
         {% block header %}
-            {% url 'mog:problems' as problems_url %}
+            {% url 'mog:problems' as problems_url %}{% url 'mog:contests' as contests_url %}{% url 'mog:submissions' as submissions_url %}
+            {% url 'mog:users' as users_url %}{% url 'mog:posts' as posts_url %}{% url 'mog:faq' as faq_url %}
             <header class="topbar">
                 <nav class="navbar navbar-expand-lg container-xl" aria-label="{% trans 'Main' %}">
                     <button class="icon-btn d-lg-none" type="button" data-bs-toggle="collapse" data-bs-target="#nav" aria-controls="nav" aria-expanded="false" aria-label="{% trans 'Menu' %}">
@@ -40,11 +41,11 @@
                     <div class="collapse navbar-collapse" id="nav">
                         <ul class="navbar-nav">
                             <li><a class="nav-link" href="{{ problems_url }}" {% if request.path == problems_url %}aria-current="page"{% endif %}>{% trans 'Problems' %}</a></li>
-                            <li><a class="nav-link" href="{% url 'mog:contests' %}">{% trans 'Contests' %}</a></li>
-                            <li><a class="nav-link" href="{% url 'mog:submissions' %}">{% trans 'Submissions' %}</a></li>
-                            <li><a class="nav-link" href="{% url 'mog:users' %}">{% trans 'Users' %}</a></li>
-                            <li><a class="nav-link" href="{% url 'mog:posts' %}">{% trans 'Posts' %}</a></li>
-                            <li><a class="nav-link" href="{% url 'mog:faq' %}">{% trans 'FAQ' %}</a></li>
+                            <li><a class="nav-link" href="{{ contests_url }}" {% if request.path == contests_url %}aria-current="page"{% endif %}>{% trans 'Contests' %}</a></li>
+                            <li><a class="nav-link" href="{{ submissions_url }}" {% if request.path == submissions_url %}aria-current="page"{% endif %}>{% trans 'Submissions' %}</a></li>
+                            <li><a class="nav-link" href="{{ users_url }}" {% if request.path == users_url %}aria-current="page"{% endif %}>{% trans 'Users' %}</a></li>
+                            <li><a class="nav-link" href="{{ posts_url }}" {% if request.path == posts_url %}aria-current="page"{% endif %}>{% trans 'Posts' %}</a></li>
+                            <li><a class="nav-link" href="{{ faq_url }}" {% if request.path == faq_url %}aria-current="page"{% endif %}>{% trans 'FAQ' %}</a></li>
                         </ul>
                     </div>
                     <div class="tools">{% include 'mog/includes/_header_tools.html' %}</div>

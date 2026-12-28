@@ -1,5 +1,6 @@
-{# Campos de formulario del rediseño. mog/includes/form.html sigue para las pantallas sin migrar. #}
+{# Campos de formulario. #}
 {% load filters %}
+{% load i18n %}
 {{ form.non_field_errors }}
 {% for field in form.hidden_fields %}{{ field }}{% endfor %}
 {% for field in form.visible_fields %}
@@ -9,9 +10,9 @@
             {# Turnstile solo mira el tema del sistema, no el elegido en la web. #}
             <script>document.querySelector('.cf-turnstile').dataset.theme = document.documentElement.dataset.bsTheme;</script>
         {% elif field|is_checkbox %}
-            {{ field }} <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field }} <label for="{{ field.id_for_label }}">{% trans field.label %}</label>
         {% else %}
-            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+            <label for="{{ field.id_for_label }}">{% trans field.label %}</label>
             {{ field }}
         {% endif %}
         {{ field.errors }}

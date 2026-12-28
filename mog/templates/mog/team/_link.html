@@ -1,21 +1,6 @@
 {% if render_team_description_only %}
-    <a
-        href="{% url 'mog:team_submissions' contest.id team.id %}"
-        target="_blank"
-        style="text-decoration:none; color: black;"
-        data-html="true"
-        data-toggle="tooltip"
-        title=""
-        data-placement="right"
-        data-original-title="{{team.description | linebreaks}}">
-            <strong>{{ team.name }}</strong>
-    </a>
+    <a class="user" href="{% url 'mog:team_submissions' contest.id team.id %}" target="_blank" title="{{ team.description }}">{{ team.name }}</a>
 {% else %}
-    <strong>{{ team.name }}</strong>
-    <div>
-        {% for profile in team.profiles.all %}
-            {% if forloop.counter > 1 %},{% endif %}
-            {% include 'mog/user/_link.html' with profile=profile %}
-        {% endfor %}
-    </div>
+    <b>{{ team.name }}</b>
+    <small>{% for profile in team.profiles.all %}{% if not forloop.first %}, {% endif %}{% include 'mog/user/_link.html' with profile=profile %}{% endfor %}</small>
 {% endif %}
