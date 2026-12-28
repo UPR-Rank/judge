@@ -12,11 +12,11 @@
     </div>
 
     <h2 class="section-title">{% trans 'Running Contests' %}</h2>
-    {% if running_contests %}<ul class="contests">{% for contest in running_contests %}{% include 'mog/contest/_contest_row.html' with state='running' %}{% endfor %}</ul>{% else %}<p class="muted">{% trans 'No running contests!' %}</p>{% endif %}
+    {% if running_contests %}<ul class="contest-cards">{% for contest in running_contests %}{% include 'mog/contest/_contest_card.html' with state='running' %}{% endfor %}</ul>{% else %}<p class="muted">{% trans 'No running contests!' %}</p>{% endif %}
 
     <h2 class="section-title">{% trans 'Coming Contests' %}</h2>
-    {% if coming_contests %}<ul class="contests">{% for contest in coming_contests %}{% include 'mog/contest/_contest_row.html' with state='coming' %}{% endfor %}</ul>{% else %}<p class="muted">{% trans 'No coming contests!' %}</p>{% endif %}
+    {% if coming_contests %}<ul class="contest-cards">{% for contest in coming_contests %}{% include 'mog/contest/_contest_card.html' with state='coming' %}{% endfor %}</ul>{% else %}<p class="muted">{% trans 'No coming contests!' %}</p>{% endif %}
 
     <h2 class="section-title">{% trans 'Past Contests' %}</h2>
-    {% if past_contests %}<ul class="contests">{% for contest in past_contests %}{% include 'mog/contest/_contest_row.html' with state='past' %}{% endfor %}</ul>{% else %}<p class="muted">{% trans 'No past contests!' %}</p>{% endif %}
+    {% if past_contests %}<ul class="contests">{% for contest in past_contests %}{% include 'mog/contest/_contest_row.html' %}{% endfor %}</ul>{% else %}<p class="muted">{% trans 'No past contests!' %}</p>{% endif %}
 {% endblock %}

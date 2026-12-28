@@ -18,6 +18,19 @@
         {% endif %}
     </form>
 
+    {% if page_obj.number == 1 and not query and profiles.2.rating %}
+        <ol class="podium">
+            {% for profile in profiles|slice:':3' %}
+                <li>
+                    {% include 'mog/user/_avatar.html' with u=profile.user size=64 %}
+                    <span class="medal"><span class="visually-hidden">{% trans 'Position' %} </span>{{ forloop.counter }}</span>
+                    {% include 'mog/user/_link.html' %}
+                    <span class="score">{{ profile.rating }}</span>
+                    {% if profile.institution %}<small>{{ profile.institution.name }}</small>{% endif %}
+                </li>
+            {% endfor %}
+        </ol>
+    {% endif %}
     {% if profiles %}
         <div class="table-wrap">
             <table class="data">
@@ -38,13 +51,13 @@
                         {% with data=profile.user|user_stats %}
                             <tr {% if profile.user == user %}class="mine"{% endif %}>
                                 <td class="num">{{ forloop.counter0|add:page_obj.start_index }}</td>
-                                <td>{% include 'mog/user/_link.html' with profile=profile %}</td>
+                                <td><span class="who">{% include 'mog/user/_avatar.html' with u=profile.user size=28 %}{% include 'mog/user/_link.html' with profile=profile %}</span></td>
                                 <td class="num">{{ data.rating }}</td>
                                 <td class="num">{{ data.points }}</td>
                                 <td class="num">{{ data.solved }}</td>
                                 <td class="num">{{ data.accepted }}</td>
                                 <td class="num">{{ data.submissions }}</td>
-                                <td class="num">{{ data.accepted|percent:data.submissions }}%</td>
+                                <td class="num">{{ data.accepted|percent:data.submissions }}%<span class="bar" style="--v: {{ data.accepted|percent:data.submissions }}%"></span></td>
                             </tr>
                         {% endwith %}
                     {% endfor %}

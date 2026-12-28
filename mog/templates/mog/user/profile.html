@@ -7,8 +7,9 @@
 {% block title %}{{ user_in_profile.username }}{% endblock %}
 
 {% block content %}
+    <div class="scene profile-cover" data-v="{{ user_in_profile.id|stringformat:'d'|last }}">{% include 'mog/includes/_scene.html' %}</div>
     <div class="profile-head">
-        <img src="{{ user_in_profile|avatar }}" alt="" width="72" height="72">
+        {% include 'mog/user/_avatar.html' with u=user_in_profile size=96 %}
         <div class="min-w-0">
             <h1 class="page-title">{{ user_in_profile.username }}</h1>
             <p class="muted">

@@ -82,7 +82,7 @@
                                 {% if not problem.contest.visible %}<span class="chip">{% trans 'Hidden' %}</span>{% endif %}
                             </td>
                             <td class="d-none d-md-table-cell"><a class="contest" href="{% url 'mog:contest_problems' problem.contest_id %}" title="{{ problem.contest.name }}">{{ problem.contest.code }}</a></td>
-                            <td class="num muted">{% if problem.acceptance is None %}<span aria-hidden="true">–</span><span class="visually-hidden">{% trans 'No submissions' %}</span>{% else %}{{ problem.acceptance|floatformat:1 }}%{% endif %}</td>
+                            <td class="num muted">{% if problem.acceptance is None %}<span aria-hidden="true">–</span><span class="visually-hidden">{% trans 'No submissions' %}</span>{% else %}{{ problem.acceptance|floatformat:1 }}%<span class="bar" style="--v: {{ problem.acceptance|floatformat:'0u' }}%"></span>{% endif %}</td>
                             <td class="num">{{ problem.points }}</td>
                         </tr>
                     {% endfor %}

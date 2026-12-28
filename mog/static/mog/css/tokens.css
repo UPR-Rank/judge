@@ -13,6 +13,7 @@
   --bs-body-font-family: "Source Sans 3", system-ui, -apple-system, "Segoe UI", sans-serif;
   --bs-font-monospace: "JetBrains Mono", ui-monospace, "Cascadia Mono", Menlo, monospace;
   --bs-border-radius: .5rem;
+  --upr-radius-card: 1rem;
 }
 
 :root,
@@ -28,6 +29,7 @@
   --bs-link-color: #6B21A8; --bs-link-color-rgb: 107, 33, 168;
   --bs-link-hover-color: #4C1577; --bs-link-hover-color-rgb: 76, 21, 119;
   --upr-surface: #FFFFFF;
+  --upr-shadow: 0 1px 2px rgb(42 22 58 / .06), 0 10px 28px -14px rgb(42 22 58 / .22);
   --upr-row: #F7F3FC;
   --upr-control-border: #8F80A5;
   --upr-accent: #9333EA;
@@ -52,6 +54,7 @@
   --bs-link-color: #D8B4FE; --bs-link-color-rgb: 216, 180, 254;
   --bs-link-hover-color: #E9D5FF; --bs-link-hover-color-rgb: 233, 213, 255;
   --upr-surface: #1A1224;
+  --upr-shadow: 0 0 0 1px #2A1E3A;
   --upr-row: #22182F;
   --upr-control-border: #7D6C96;
   --upr-accent: #C084FC;

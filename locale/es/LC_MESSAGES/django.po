@@ -2358,6 +2358,16 @@ msgstr "Prefijo"
 msgid "Include pending teams"
 msgstr "Incluir equipos pendientes"
 
+#, python-format
+msgid "Hi, %(name)s"
+msgstr "Hola, %(name)s"
+
+msgid "Go to the contest"
+msgstr "Ir al concurso"
+
+msgid "Pick a problem and submit your solution."
+msgstr "Elige un problema y envía tu solución."
+
 #~ msgid "This action cannot be undone."
 #~ msgstr "Esta acción no se puede deshacer."
 

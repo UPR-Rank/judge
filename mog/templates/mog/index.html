@@ -7,25 +7,40 @@
 {% block title %}{% trans 'Home' %}{% endblock %}
 
 {% block content %}
-    {% if not user.is_authenticated %}
-        <section class="hero">
+    <section class="scene hero" data-v="0">
+        {% include 'mog/includes/_scene.html' %}
+        {% if user.is_authenticated %}
+            <h1>{% blocktrans with name=user.username %}Hi, {{ name }}{% endblocktrans %}</h1>
+            {% if running_contests %}
+                {% with contest=running_contests.0 %}
+                    <p><b>{{ contest.name }}</b> · {% trans 'Time left' %} <span data-countdown="{{ contest.remaining_time.total_seconds|floatformat:'0u' }}"></span></p>
+                    <div>
+                        <a class="btn btn-light" href="{% url 'mog:contest_overview' contest.id %}">{% trans 'Go to the contest' %}</a>
+                        <a class="btn btn-soft" href="{% url 'mog:problems' %}">{% trans 'View problems' %}</a>
+                    </div>
+                {% endwith %}
+            {% else %}
+                <p>{% trans 'Pick a problem and submit your solution.' %}</p>
+                <div><a class="btn btn-light" href="{% url 'mog:problems' %}">{% trans 'View problems' %}</a></div>
+            {% endif %}
+        {% else %}
             <h1>{% trans 'Practice competitive programming' %}</h1>
             <p>{% trans 'Problems, contests and ranking of the Universidad de Pinar del Río. Submit your solution and the judge tells you whether it is correct.' %}</p>
             <div>
-                <a class="btn btn-cta" href="{% url 'registration_register' %}">{% trans 'Create account' %}</a>
+                <a class="btn btn-light" href="{% url 'registration_register' %}">{% trans 'Create account' %}</a>
                 <a class="btn btn-soft" href="{% url 'mog:problems' %}">{% trans 'View problems' %}</a>
             </div>
-        </section>
-    {% endif %}
+        {% endif %}
+    </section>
 
     <div class="with-aside">
         <div class="min-w-0">
-            <{% if user.is_authenticated %}h1{% else %}h2{% endif %} class="page-title">{% trans 'Recent posts' %}</{% if user.is_authenticated %}h1{% else %}h2{% endif %}>
+            <h2 class="page-title">{% trans 'Recent posts' %}</h2>
 
             {% for post in posts %}
                 <article class="post">
-                    <h2><a href="{% url 'mog:post' post.id post.slug %}">{{ post.name }}</a></h2>
-                    <small>{% trans 'by' %} <a href="{% url 'mog:user' post.user_id %}">{{ post.user.username }}</a> · <time datetime="{{ post.creation_date|date:'c' }}">{{ post.creation_date|naturaltime }}</time></small>
+                    <h3><a href="{% url 'mog:post' post.id post.slug %}">{{ post.name }}</a></h3>
+                    <small class="byline">{% include 'mog/user/_avatar.html' with u=post.user size=24 %} <a href="{% url 'mog:user' post.user_id %}">{{ post.user.username }}</a> · <time datetime="{{ post.creation_date|date:'c' }}">{{ post.creation_date|naturaltime }}</time></small>
                     <div class="prose">{{ post.body|safe|truncatechars_html:800 }}</div>
                     <a href="{% url 'mog:post' post.id post.slug %}" aria-label="{% trans 'Read more' %}: {{ post.name }}">{% trans 'Read more' %}</a>
                 </article>

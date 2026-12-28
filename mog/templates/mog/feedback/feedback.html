@@ -16,7 +16,7 @@
         {% endif %}
     </div>
     <p>{% include 'mog/feedback/_badge.html' with status=feedback.status %} {% include 'mog/user/_link.html' with user=feedback.sender %} <span class="muted">{{ feedback.submitted_date|naturaltime }}</span></p>
-    <div class="prose reading">{{ feedback.description|default_if_none:''|linebreaks }}</div>
+    <div class="prose panel">{{ feedback.description|default_if_none:''|linebreaks }}</div>
     {% if feedback.screenshot %}<p><a href="{{ feedback.screenshot.url }}" target="_blank"><img src="{{ feedback.screenshot.url }}" alt="{% trans 'Screenshot' %}" class="shot"></a></p>{% endif %}
 
     {% if user|is_admin or user == feedback.assigned %}

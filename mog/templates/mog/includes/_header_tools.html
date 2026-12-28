@@ -11,7 +11,7 @@
     <button type="button" class="icon-btn avatar-btn" data-bs-toggle="dropdown" aria-expanded="false"
             aria-label="{% if user.is_authenticated %}{% blocktrans with name=user.username %}Menu of {{ name }}{% endblocktrans %}{% else %}{% trans 'Account and language' %}{% endif %}">
         {% if user.is_authenticated %}
-            <img src="{{ user|avatar }}" alt="" width="28" height="28">
+            {% include 'mog/user/_avatar.html' with u=user size=30 %}
             {% if unseen_messages %}<span class="dot" title="{% trans 'Unread messages' %}"></span>{% endif %}
         {% else %}
             <svg class="icon" aria-hidden="true"><use href="#i-user"/></svg>

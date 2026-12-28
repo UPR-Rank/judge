@@ -1,0 +1,3 @@
+{# Foto de `u` o, si no tiene, su inicial. `size` en píxeles. #}
+{% load filters %}
+{% if u.profile.avatar %}<img class="avatar" src="{{ u|avatar }}" alt="" width="{{ size }}" height="{{ size }}">{% else %}<span class="avatar" data-v="{{ u.id|stringformat:'d'|last }}" style="--size: {{ size }}px" aria-hidden="true">{{ u.username|first|upper }}</span>{% endif %}

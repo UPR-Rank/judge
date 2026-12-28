@@ -8,7 +8,8 @@
 {% block title %}{{ contest.name }} | {% block tab_title %}{% endblock %}{% endblock %}
 
 {% block content %}
-    <div class="page-head">
+    <div class="page-head scene cover" data-v="{{ contest.id|stringformat:'d'|last }}">
+        {% include 'mog/includes/_scene.html' %}
         <div class="min-w-0">
             <p class="page-title"><a href="{% url 'mog:contest_problems' contest.id %}">{{ contest.name }}</a>{% if not contest.visible %} <span class="chip">{% trans 'Hidden' %}</span>{% endif %}</p>
             <div class="contest-state">

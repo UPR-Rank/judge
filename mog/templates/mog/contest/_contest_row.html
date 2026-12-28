@@ -1,11 +1,11 @@
 {% load i18n %}
 {% load filters %}
 <li class="contest-row">
+    <span class="scene thumb" data-v="{{ contest.id|stringformat:'d'|last }}">{% include 'mog/includes/_scene.html' %}</span>
     <div class="min-w-0">
         <h3><a href="{% url 'mog:contest_problems' contest.id %}">{{ contest.name }}</a>{% if not contest.visible %} <span class="chip">{% trans 'Hidden' %}</span>{% endif %}</h3>
         <p class="muted">
-            {% if contest.is_running and state == 'running' %}<b class="live">{% trans 'Running' %}</b> · {% trans 'Time left' %} <span class="num" data-countdown="{{ contest.remaining_time.total_seconds|floatformat:'0u' }}">{{ contest.remaining_time|format_seconds }}</span>
-            {% else %}<a href="{{ contest.start_date|date_url }}" target="_blank" rel="noopener"><time datetime="{{ contest.start_date|date:'c' }}">{{ contest.start_date|date:'d/m/Y H:i' }}</time></a>{% endif %}
+            <a href="{{ contest.start_date|date_url }}" target="_blank" rel="noopener"><time datetime="{{ contest.start_date|date:'c' }}">{{ contest.start_date|date:'d/m/Y H:i' }}</time></a>
             · {% trans 'Duration' %} {{ contest.duration|format_minutes }} h
             · {% if contest.closed %}{% trans 'Registration closed' %}{% else %}{% trans 'Registration open' %}{% endif %}
             {% if contest.allow_teams %}· {% trans 'Teams' %}{% endif %}

@@ -5,15 +5,21 @@
         <h2 id="h-contests">{% trans 'Contests' %}</h2>
         <ul>
             {% for contest in running_contests %}
-                <li>
+                <li class="thumb-row">
+                    <span class="scene thumb" data-v="{{ contest.id|stringformat:'d'|last }}">{% include 'mog/includes/_scene.html' %}</span>
+                    <div class="min-w-0">
                     <a href="{% url 'mog:contest_overview' contest.id %}">{{ contest.name }}</a>
                     <small><b class="live">{% trans 'Running' %}</b> · {% blocktrans with date=contest.end_date|date:'d/m H:i' %}ends {{ date }}{% endblocktrans %}</small>
+                    </div>
                 </li>
             {% endfor %}
             {% for contest in coming_contests %}
-                <li>
+                <li class="thumb-row">
+                    <span class="scene thumb" data-v="{{ contest.id|stringformat:'d'|last }}">{% include 'mog/includes/_scene.html' %}</span>
+                    <div class="min-w-0">
                     <a href="{% url 'mog:contest_overview' contest.id %}">{{ contest.name }}</a>
                     <small>{% blocktrans with date=contest.start_date|date:'d/m H:i' %}starts {{ date }}{% endblocktrans %}</small>
+                    </div>
                 </li>
             {% endfor %}
             {% if not running_contests and not coming_contests %}<li><small>{% trans 'No contests scheduled.' %}</small></li>{% endif %}
@@ -25,7 +31,7 @@
             <h2 id="h-top">{% trans 'Top rated users' %}</h2>
             <ol>
                 {% for profile in top_rated_profiles %}
-                    <li class="rank"><span>{{ forloop.counter }}</span><a href="{% url 'mog:user' profile.user.id %}">{{ profile.user.username }}</a><span class="num">{{ profile.rating }}</span></li>
+                    <li class="rank"><span>{{ forloop.counter }}</span>{% include 'mog/user/_avatar.html' with u=profile.user size=28 %}<a href="{% url 'mog:user' profile.user.id %}">{{ profile.user.username }}</a><span class="num">{{ profile.rating }}</span></li>
                 {% endfor %}
             </ol>
         </section>

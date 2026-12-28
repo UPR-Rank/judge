@@ -47,7 +47,7 @@
         <h2 id="comments" class="section-title">{% trans 'Comments' %}</h2>
         {% for comment in post.sorted_comments %}
             <article id="comment-{{ comment.id }}" class="comment">
-                <img src="{{ comment.user|avatar }}" alt="" width="40" height="40">
+                {% include 'mog/user/_avatar.html' with u=comment.user size=40 %}
                 <div class="min-w-0">
                     <p>{% include 'mog/user/_link.html' with user=comment.user %} <span class="muted">{{ comment.date|naturaltime }}</span></p>
                     <div class="prose">{{ comment.html|safe|linebreaks }}</div>
