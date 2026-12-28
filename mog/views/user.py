@@ -21,7 +21,8 @@ class UserListView(generic.ListView):
     paginate_by = 30
 
     def get_queryset(self):
-        result = UserProfile.sorted_by_ratings()
+        # Administrators run the site, they do not compete.
+        result = UserProfile.sorted_by_ratings().exclude(role="admin")
         if "q" in self.request.GET:
             result = result.filter(
                 Q(user__username__icontains=self.request.GET["q"])

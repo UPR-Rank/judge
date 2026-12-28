@@ -6,6 +6,7 @@ from pathlib import Path
 
 from django.conf import settings
 from django.contrib.auth.models import User
+from django.core.cache import cache
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.template.loader import render_to_string
 from django.urls import reverse
@@ -137,3 +138,12 @@ class UiPagesTestCase(FixturedTestCase):
         html = render_to_string("mog/user/_avatar.html", {"u": user, "size": 30})
         self.assertIn("<img", html)
         self.assertIn("--size: 30px", html)
+
+    def test_administrators_are_not_ranked(self):
+        cache.clear()
+        for url in [reverse("mog:users"), reverse("mog:users") + "?q=boss"]:
+            context = self.client.get(url).context
+            for key in ["profiles", "top_rated_profiles"]:
+                names = [profile.user.username for profile in context[key]]
+                self.assertNotIn("boss", names)
+        self.assertIn("student", names)
