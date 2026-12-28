@@ -1,0 +1,29 @@
+{# Editor visual (.summernote-editor, HTML) y de Markdown (.markdown-editor), sin dependencias. #}
+{% load static %}
+{% load i18n %}
+<template id="rich-tools">
+    <div class="ed-tools" role="group" aria-label="{% trans 'Format' %}">
+        <button type="button" data-cmd="bold" aria-label="{% trans 'Bold' %}" title="{% trans 'Bold' %}"><b>B</b></button>
+        <button type="button" data-cmd="italic" aria-label="{% trans 'Italic' %}" title="{% trans 'Italic' %}"><i>I</i></button>
+        <button type="button" data-cmd="underline" aria-label="{% trans 'Underline' %}" title="{% trans 'Underline' %}"><u>U</u></button>
+        <button type="button" data-cmd="formatBlock" data-arg="h3">{% trans 'Heading' %}</button>
+        <button type="button" data-cmd="formatBlock" data-arg="p">{% trans 'Paragraph' %}</button>
+        <button type="button" data-cmd="formatBlock" data-arg="pre">{% trans 'Code' %}</button>
+        <button type="button" data-cmd="insertUnorderedList">{% trans 'List' %}</button>
+        <button type="button" data-cmd="insertOrderedList">{% trans 'Numbered list' %}</button>
+        <button type="button" data-cmd="createLink" data-ask="{% trans 'Link address' %}">{% trans 'Link' %}</button>
+        <button type="button" data-image>{% trans 'Image' %}</button>
+        <button type="button" data-cmd="removeFormat">{% trans 'Clear format' %}</button>
+        <button type="button" data-source aria-pressed="false">HTML</button>
+    </div>
+</template>
+<template id="markdown-tools">
+    <div class="ed-tools">
+        <span class="muted">Markdown · $x^2$</span>
+        <button type="button" data-preview aria-pressed="false">{% trans 'Preview' %}</button>
+    </div>
+</template>
+<script src="{% static 'mog/vendor/marked-12.0.2/marked.min.js' %}"></script>
+<script src="{% static 'mog/js/markdown.js' %}"></script>
+<script src="{% static 'mog/js/math.js' %}" data-mathjax="{% static 'mog/plugins/MathJax/MathJax.js' %}"></script>
+<script src="{% static 'mog/js/editor.js' %}"></script>

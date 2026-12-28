@@ -1,46 +1,48 @@
-{% extends 'mog/base.html' %}
+{% extends 'mog/base_ui.html' %}
 
-{% load static %}
-{% load security %}
-{% load filters %}
-{% load paginator %}
+{% load i18n %}
+{% load humanize %}
 
-{% block title %}Feedback{% endblock %}
+{% block title %}{% trans 'Feedbacks' %}{% endblock %}
 
 {% block content %}
-    <div class="row">
-        <div class="col-md-12 text-center">
-            <h3 class="title margin-bottom-20">
-                Feedbacks
-            </h3>
-        </div>
-
-        <div class="col-md-12 text-center">
-            <form action="{% url 'mog:feedback_list' %}" method="get" class="filter margin-bottom-10 pull-right">
-                <input id="subject" name="subject" type="text" class="form-control" value="{{ query.subject }}"
-                       placeholder="Subject">
-                <select id="status" name="status" class="form-control">
-                    <option value="">-- Select status --</option>
-                    {% for key, value in status_choices %}
-                    <option value="{{ key }}" {% if query.status == key %}selected{% endif %}>{{ value }}</option>
+    <h1 class="page-title">{% trans 'Feedbacks' %}</h1>
+    <form action="{% url 'mog:feedback_list' %}" method="get" class="filters" role="search">
+        <input name="subject" type="search" value="{{ query.subject }}" placeholder="{% trans 'Subject' %}" aria-label="{% trans 'Subject' %}">
+        <select name="status" aria-label="{% trans 'Status' %}">
+            <option value="">{% trans 'Any status' %}</option>
+            {% for key, value in status_choices %}<option value="{{ key }}" {% if query.status == key %}selected{% endif %}>{% include 'mog/feedback/_status.html' with status=key %}</option>{% endfor %}
+        </select>
+        <button class="btn btn-soft">{% trans 'Filter' %}</button>
+        {% if query %}<a href="{% url 'mog:feedback_list' %}">{% trans 'Clear filters' %}</a>{% endif %}
+    </form>
+    {% if feedbacks %}
+        <div class="table-wrap">
+            <table class="data">
+                <thead>
+                    <tr>
+                        <th scope="col">{% trans 'Subject' %}</th>
+                        <th scope="col">{% trans 'Status' %}</th>
+                        <th scope="col">{% trans 'Created by' %}</th>
+                        <th scope="col">{% trans 'Assigned to' %}</th>
+                        <th scope="col" class="num">{% trans 'Date' %}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for feedback in feedbacks %}
+                        <tr>
+                            <td><a href="{% url 'mog:feedback_view' feedback.id %}">{{ feedback.subject }}</a></td>
+                            <td>{% include 'mog/feedback/_badge.html' with status=feedback.status %}</td>
+                            <td>{% include 'mog/user/_link.html' with user=feedback.sender %}</td>
+                            <td>{% if feedback.assigned %}{% include 'mog/user/_link.html' with user=feedback.assigned %}{% else %}–{% endif %}</td>
+                            <td class="num" title="{{ feedback.submitted_date|date:'d/m/Y G:i:s' }}">{{ feedback.submitted_date|naturaltime }}</td>
+                        </tr>
                     {% endfor %}
-                </select>
-                <button type="submit" class="btn btn-default">Filter</button>
-            </form>
+                </tbody>
+            </table>
         </div>
-
-        <div class="col-md-12">
-            {% include 'mog/feedback/_list.html' with feedbacks=feedbacks %}
-        </div>
-
-        <div class="col-md-12">
-            <div class="text-center">
-                {% if query %}
-                    {{ feedbacks|paginate:query }}
-                {% else %}
-                    {{ feedbacks|paginate }}
-                {% endif %}
-            </div>
-        </div>
-    </div>
+        {% include 'mog/includes/_pager.html' with page_obj=feedbacks %}
+    {% else %}
+        <p class="empty">{% trans 'No feedback!' %}</p>
+    {% endif %}
 {% endblock %}

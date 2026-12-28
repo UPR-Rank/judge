@@ -1,13 +1,13 @@
-{% extends 'mog/base.html' %}
+{% extends 'mog/base_ui.html' %}
 
-{% block title %}Privacy Policy{% endblock %}
+{% load i18n %}
 
-{% block main %}
+{% block title %}{% trans 'Privacy Policy' %}{% endblock %}
+
+{% block content %}
     {% with date="February 18, 2018" %}
-        <div class="row">
-        <div class="col-md-12" style="text-align: justify;">
-
-            <h1>Privacy Policy</h1>
+        <div class="prose reading" lang="en">
+            <h1 class="page-title">Privacy Policy</h1>
 
             <p>
                 Last updated: {{ date }}
@@ -26,7 +26,7 @@
                 accordance with this policy.
             </p>
 
-            <h3>Information Collection And Use</h3>
+            <h2>Information Collection And Use</h2>
 
             <p>
                 While using our Site, we may ask you to provide us with certain personally
@@ -36,20 +36,7 @@
                 secure.
             </p>
 
-            <h3>Google Analytics</h3>
-
-            <p>
-                In addition, we use third party services such as Google Analytics that collect,
-                monitor and analyze this web traffic and can be used to keep track of Users
-                behavior. However we will not store information in Google Analytics that identify
-                any User deliberately.
-
-                <br>
-
-                Place of processing: US - <a href="https://www.google.com/intl/en/policies/privacy/">Privacy Policy</a>
-            </p>
-
-            <h3>Registration and Authentication</h3>
+            <h2>Registration and Authentication</h2>
 
             <p>
                 By registering or authenticating, Users allow this Site to identify them and
@@ -61,72 +48,42 @@
 
             <!-- github -->
             <p>
-                <strong>Github Authentication (GitHub, Inc.)</strong>
-
-                <br>
-
+                <strong>Github Authentication (GitHub, Inc.)</strong><br>
                 Github Authentication is a registration and authentication service
-                provided by GitHub, Inc.
-
-                <br>
-
-                Personal Data collected: various types of Data as specified in the privacy policy of the service.
-
-                <br>
-
+                provided by GitHub, Inc.<br>
+                Personal Data collected: various types of Data as specified in the privacy policy of the service.<br>
                 Place of processing: US - <a href="https://help.github.com/articles/github-privacy-statement/">Privacy Policy</a>
             </p>
 
             <!-- facebook -->
             <p>
-                <strong>Facebook Authentication (Facebook, Inc.)</strong>
-
-                <br>
-
+                <strong>Facebook Authentication (Facebook, Inc.)</strong><br>
                 Facebook Authentication is a registration and authentication service provided
-                by Facebook, Inc. and is connected to the Facebook social network.
-
-                <br>
-
+                by Facebook, Inc. and is connected to the Facebook social network.<br>
                 Personal Data collected: various types of Data as specified in the privacy policy
-                of the service.
-
-                <br>
-
+                of the service.<br>
                 Place of processing: US - <a href="https://www.facebook.com/help/405977429438260">Privacy Policy</a>
             </p>
 
             <!-- google -->
             <p>
-                <strong>Google OAuth (Google Inc.)</strong>
-
-                <br>
-
+                <strong>Google OAuth (Google Inc.)</strong><br>
                 Google OAuth is a registration and authentication service provided by Google Inc.
-                and is connected to the Google network.
-
-                <br>
-
-                Personal Data collected: various types of Data as specified in the privacy policy of the service.
-
-                <br>
-
+                and is connected to the Google network.<br>
+                Personal Data collected: various types of Data as specified in the privacy policy of the service.<br>
                 Place of processing: US - <a href="https://developers.google.com/accounts/docs/OAuth2">Privacy Policy</a>
             </p>
 
             <!-- direct registration -->
             <p>
 
-                <strong>Direct registration (This Site)</strong>
-
-                <br>
-
+                <strong>Direct registration (This Site)</strong><br>
                 The User registers by filling out the registration form and providing
                 the Personal Data directly to this Site. Personal Data collected:
                 email address, first name, last name, password and username.
             </p>
 
-            <h3>Communications</h3>
+            <h2>Communications</h2>
 
             <p>
                 We may use your Personal Information to contact you periodically. The
@@ -134,7 +91,7 @@
                 want to stop this notifications, you can edit your settings.
             </p>
 
-            <h3>Cookies</h3>
+            <h2>Cookies</h2>
 
             <p>
                 Cookies are files with small amount of data, which may include an anonymous unique
@@ -145,7 +102,7 @@
                 of our Site.
             </p>
 
-            <h3>Changes To This Privacy Policy</h3>
+            <h2>Changes To This Privacy Policy</h2>
 
             <p>
                 This Privacy Policy is effective as of {{ date }} and will remain in effect except
@@ -166,12 +123,11 @@
                 email address you have provided us, or by placing a prominent notice on our website.
             </p>
 
-            <h3>Contact Us</h3>
+            <h2>Contact Us</h2>
 
             <p>
                 If you have any questions about this Privacy Policy, please contact us.
             </p>
         </div>
-    </div>
     {% endwith %}
 {% endblock %}

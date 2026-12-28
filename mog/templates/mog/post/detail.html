@@ -1,11 +1,10 @@
-{% extends 'mog/base.html' %}
+{% extends 'mog/base_ui.html' %}
 
 {% load static %}
 {% load humanize %}
 {% load filters %}
 {% load security %}
 {% load i18n %}
-
 
 {% block title %}{{ post.name }}{% endblock %}
 
@@ -28,87 +27,74 @@
 
     <!--  Article META Tags -->
     <meta property="og:type" content="article"/>
-    <meta property="article:author' content="{{ request.scheme }}://{{ request.get_host }}{% url 'mog:user' post.user.pk %}" />
+    <meta property="article:author" content="{{ request.scheme }}://{{ request.get_host }}{% url 'mog:user' post.user.pk %}" />
     <meta property="article:publisher" content="{{ request.scheme }}://{{ request.get_host }}" />
     <meta property="article:published_time" content='{{post.creation_date | date:"c"}}' />
     <meta property="article:modified_time" content='{{post.modification_date | date:"c"}}' />
 {% endblock %}
 
 {% block content %}
-    <div class="row">
-        <div class="col-md-12 well bckg-white">
-            {% include 'mog/post/_post.html' with post=post %}
-            {% if user|can_edit_post:post %}
-                <a href="{% url 'mog:post_edit' post.id %}" class="btn btn-link pull-right no-underline">
-                    <i class="glyphicon glyphicon-pencil"></i> {% trans 'Edit post' %}
-                </a>
-            {% endif %}
+    <article class="reading">
+        <div class="page-head">
+            <h1 class="page-title min-w-0">{{ post.name }}</h1>
+            {% if user|can_edit_post:post %}<a href="{% url 'mog:post_edit' post.id %}" class="btn btn-soft">{% trans 'Edit post' %}</a>{% endif %}
         </div>
+        <p class="muted">{% include 'mog/user/_link.html' with user=post.user %} · {{ post.creation_date|naturaltime }}</p>
+        <div class="prose">{{ post.body|safe }}</div>
+    </article>
 
-        <div class="col-md-12">
-            {% for comment in post.sorted_comments %}
-                <div id="comment-{{ comment.id }}" class="media">
-                    <div class="media-left">
-                        <a href="{% url 'mog:user' comment.user.id %}">
-                            <img class="media-object" src="{{ comment.user|avatar }}" alt="{{ comment.user.username }}">
-                        </a>
-                    </div>
-                    <div class="media-body">
-                        {% include 'mog/user/_link.html' with user=comment.user %}
-                        <small class="uniform-text uniform-small pull-right">{{ comment.date|naturaltime }}</small>
-
-                        <p>{{ comment.html|safe|linebreaks }}</p>
-
-                        {% if user|can_edit_comment:comment %}
-                            <a href="#" class="btn btn-link pull-right no-underline"
-                               data-toggle="modal" data-target="#edit-comment-{{ comment.id }}">
-                                <i class="glyphicon glyphicon-pencil"></i> {% trans 'Edit comment' %}
-                            </a>
-                            {% include 'mog/comment/_edit_comment.html' with comment=comment %}
-                        {% endif %}
-
-                        {% if user|can_remove_comment:comment %}
-                            <a href="#" class="btn btn-link pull-right no-underline"
-                               data-toggle="modal" data-target="#remove-comment-{{ comment.id }}">
-                                <i class="glyphicon glyphicon-trash"></i> {% trans 'Remove comment' %}
-                            </a>
-                            {% include 'mog/comment/_remove_comment.html' with comment=comment %}
-                        {% endif %}
+    <section class="reading" aria-labelledby="comments">
+        <h2 id="comments" class="section-title">{% trans 'Comments' %}</h2>
+        {% for comment in post.sorted_comments %}
+            <article id="comment-{{ comment.id }}" class="comment">
+                <img src="{{ comment.user|avatar }}" alt="" width="40" height="40">
+                <div class="min-w-0">
+                    <p>{% include 'mog/user/_link.html' with user=comment.user %} <span class="muted">{{ comment.date|naturaltime }}</span></p>
+                    <div class="prose">{{ comment.html|safe|linebreaks }}</div>
+                    <div class="page-actions">
+                        {% if user|can_edit_comment:comment %}<button type="button" class="btn btn-soft" data-dialog="edit-comment-{{ comment.id }}">{% trans 'Edit' %}</button>{% endif %}
+                        {% if user|can_remove_comment:comment %}<button type="button" class="btn btn-soft" data-dialog="remove-comment-{{ comment.id }}">{% trans 'Remove' %}</button>{% endif %}
                     </div>
                 </div>
-
-                <hr />
-            {% endfor %}
-        </div>
+            </article>
+            {% if user|can_edit_comment:comment %}
+                <dialog id="edit-comment-{{ comment.id }}" class="dialog wide" aria-labelledby="edit-comment-{{ comment.id }}-title">
+                    <h2 id="edit-comment-{{ comment.id }}-title">{% trans 'Edit comment' %}</h2>
+                    <form action="{% url 'mog:comment_edit' comment.id %}" method="post">
+                        {% csrf_token %}
+                        <div class="field"><textarea name="body" rows="6" aria-label="{% trans 'Comment' %}" required>{{ comment.body }}</textarea></div>
+                        <div class="actions">
+                            <button type="submit" class="btn btn-soft" formmethod="dialog" formnovalidate>{% trans 'Cancel' %}</button>
+                            <button type="submit" class="btn btn-cta">{% trans 'Save' %}</button>
+                        </div>
+                    </form>
+                </dialog>
+            {% endif %}
+            {% if user|can_remove_comment:comment %}
+                {% url 'mog:comment_remove' comment.id as action %}{% trans 'Remove comment' as title %}{% trans 'Remove' as button %}
+                {% with comment_id=comment.id|stringformat:'d' %}{% include 'mog/includes/_confirm.html' with id='remove-comment-'|add:comment_id text=comment.body danger=True %}{% endwith %}
+            {% endif %}
+        {% empty %}
+            <p class="muted">{% trans 'No comments yet.' %}</p>
+        {% endfor %}
 
         {% if user.is_authenticated %}
-            <div class="col-md-12">
-                {% if user|can_comment_on_post:post %}
-                    <form action="{% url 'mog:post' post.id post.slug %}" method="post">
-                        {% csrf_token %}
-                        <input type="hidden" name="user" value="{{ user.id }}">
-                        <input type="hidden" name="post" value="{{ post.id }}">
-                        <div class="form-group">
-                            <label for="comment">
-                                <small class="uniform-text uniform-small">
-                                    {% trans 'Add your comment here' %}
-                                </small>
-                            </label>
-                            <textarea id="comment" name="body" class="form-control" rows="10"></textarea>
-                        </div>
-                        <input type="submit" value="{% trans 'Send' %}" class="btn btn-primary pull-right">
-                    </form>
-                {% else %}
-                    <div class="alert alert-danger secure info fade in" role="alert">
-                        <i class="glyphicon glyphicon-comment"></i>
-                        {% trans "You need to accept some problem to be able to comment." %}
+            {% if user|can_comment_on_post:post %}
+                <form action="{% url 'mog:post' post.id post.slug %}" method="post" class="mt-4">
+                    {% csrf_token %}
+                    <div class="field">
+                        <label for="comment">{% trans 'Add your comment here' %}</label>
+                        <textarea id="comment" name="body" rows="6" required></textarea>
                     </div>
-                {% endif %}
-            </div>
+                    <button class="btn btn-cta">{% trans 'Send' %}</button>
+                </form>
+            {% else %}
+                <p class="muted">{% trans "You need to accept some problem to be able to comment." %}</p>
+            {% endif %}
         {% endif %}
-    </div>
+    </section>
 {% endblock %}
 
 {% block scripts %}
-    {% include 'mog/includes/mathjax' %}
+    <script src="{% static 'mog/js/math.js' %}" data-mathjax="{% static 'mog/plugins/MathJax/MathJax.js' %}"></script>
 {% endblock %}

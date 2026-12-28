@@ -1,49 +1,28 @@
-{% extends 'mog/base.html' %}
+{% extends 'mog/base_ui.html' %}
 
 {% load i18n %}
-{% load filters %}
 {% load humanize %}
-{% load paginator %}
 
 {% block title %}{% trans 'Posts' %}{% endblock %}
 
 {% block content %}
-    <div class="row">
-        <div class="col-md-12">
-            <h3 class="center title">{% trans 'Posts' %}</h3>
-        </div>
-        <div class="col-md-12">
-            <table class="table table-bordered table-striped">
-                <thead>
-                    <tr>
-                        <th>{% trans 'Author' %}</th>
-                        <th>{% trans 'Title' %}</th>
-                        <th>{% trans 'Created' %}</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for post in post_list %}
-                        <tr>
-                            <td>{% include 'mog/user/_link.html' with user=post.user %}</td>
-                            <td>
-                                <a href="{% url 'mog:post' post.id post.slug %}" class="no-underline">
-                                    {{ post.name }}
-                                </a>
-                            </td>
-                            <td>{{ post.creation_date | naturaltime }}</td>
-                        </tr>
-                    {% empty %}
-                        <tr>
-                            <td colspan="4">{% trans 'No posts written yet!' %}</td>
-                        </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
-        </div>
-        <div class="col-md-12">
-            <div class="text-center">
-                {{ page_obj|paginate }}
-            </div>
-        </div>
+    <div class="page-head">
+        <h1 class="page-title">{% trans 'Posts' %}</h1>
+        {% if user.is_authenticated %}<a href="{% url 'mog:post_create' %}" class="btn btn-soft">{% trans 'Create post' %}</a>{% endif %}
     </div>
+    {% if post_list %}
+        <ul class="contests">
+            {% for post in post_list %}
+                <li class="contest-row">
+                    <div class="min-w-0">
+                        <h2><a href="{% url 'mog:post' post.id post.slug %}">{{ post.name }}</a></h2>
+                        <p class="muted">{% include 'mog/user/_link.html' with user=post.user %} · {{ post.creation_date|naturaltime }}</p>
+                    </div>
+                </li>
+            {% endfor %}
+        </ul>
+        {% include 'mog/includes/_pager.html' %}
+    {% else %}
+        <p class="empty">{% trans 'No posts written yet!' %}</p>
+    {% endif %}
 {% endblock %}
