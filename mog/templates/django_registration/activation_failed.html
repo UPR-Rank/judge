@@ -1,16 +1,13 @@
-{% extends "mog/base.html" %}
-
-{% block title %}{% trans 'Activation failed' %}{% endblock %}
+{% extends 'registration/_card.html' %}
 
 {% load i18n %}
 
-{% block main %}
-    <div class="row">
-        <div class="col-md-4 col-md-offset-4">
-            <div class="well well-lg text-center">
-                <p>{% trans "Account activation failed" %}</p>
-                <i class="glyphicon glyphicon-remove" style="color: red; font-size: 100px;"></i>
-            </div>
-        </div>
+{% block title %}{% trans 'Activation failed' %}{% endblock %}
+{% block heading %}{% trans 'Activation failed' %}{% endblock %}
+
+{% block card %}
+    <div class="result">
+        <svg class="icon verdict-wa" aria-hidden="true"><use href="#i-cross"/></svg>
+        <p>{% trans 'Account activation failed' %}</p>
     </div>
 {% endblock %}

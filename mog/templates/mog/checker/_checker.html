@@ -1,0 +1,7 @@
+{# Descripción y código de `checker`. #}
+{% load i18n %}
+<p class="prose">{{ checker.description|linebreaksbr }}</p>
+<div class="sample">
+    <div class="sample-head">{{ checker.backend }}<button type="button" class="icon-btn" data-copy aria-label="{% trans 'Copy code' %}: {{ checker.name }}" title="{% trans 'Copy code' %}"><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg></button></div>
+    <pre class="block" tabindex="0">{{ checker.source }}</pre>
+</div>

@@ -1,15 +1,14 @@
-{% extends "mog/base.html" %}
+{% extends 'registration/_card.html' %}
+
 {% load i18n %}
 
 {% block title %}{% trans 'Activation completed' %}{% endblock %}
+{% block heading %}{% trans 'Activation completed' %}{% endblock %}
 
-{% block main %}
-    <div class="row">
-        <div class="col-md-4 col-md-offset-4">
-            <div class="well well-lg text-center">
-                <p>{% trans "Your account is now activated" %}</p>
-                <i class="glyphicon glyphicon-log-in" style="color: green; font-size: 100px;"></i>
-            </div>
-        </div>
+{% block card %}
+    <div class="result">
+        <svg class="icon verdict-ac" aria-hidden="true"><use href="#i-check"/></svg>
+        <p>{% trans 'Your account is now activated' %}</p>
+        <a class="btn btn-cta" href="{% url 'auth_login' %}">{% trans 'Log in' %}</a>
     </div>
 {% endblock %}

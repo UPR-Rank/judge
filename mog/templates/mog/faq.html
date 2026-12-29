@@ -1,80 +1,112 @@
-{% extends 'mog/base.html' %}
+{% extends 'mog/base_ui.html' %}
 
 {% load static %}
+{% load filters %}
+{% load i18n %}
 
-{% block title %}FAQ{% endblock %}
+{% block title %}{% trans 'FAQ' %}{% endblock %}
+
+{% block styles %}
+    <link rel="stylesheet" href="{% static 'mog/plugins/codemirror/lib/codemirror.css' %}">
+    {% if user.profile.theme %}<link rel="stylesheet" href="{% static user|theme_url %}">{% endif %}
+    <link rel="stylesheet" href="{% static 'mog/css/code.css' %}">
+{% endblock %}
 
 {% block content %}
-    <div class="row">
-        <div class="col-md-12">
-            <h2 class="title">Frequently Asked Questions</h2>
-        </div>
-
-        <div class="col-md-12">
-            <h3>Which programming languages can I use?</h3>
-            <p>
+    <div class="prose reading" lang="en">
+        <h1 class="page-title">Frequently Asked Questions</h1>
+        <h2>Which programming languages can I use?</h2>
+        <p>
                 The system supports the following programming languages:
-            </p>
-            <div>
-                <!-- C++ -->
-                <p><span style="font-weight: bold;">g++ (GCC) 11.3.0</span></p>
-                <pre><span style="font-weight: bold;">Arguments</span>: g++ -x c++ -g -DMOG -O2 -std=gnu++20 -static {0} -o {1}                
-                <pre ># g++ --version<br/>g++ (GCC) 11.3.0<br/>Copyright (C) 2021 Free Software Foundation, Inc.<br/>This is free software; see the source for copying conditions.  There is NO<br/>warranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</pre></pre>
-                
-                <!-- C -->
-                <p><span style="font-weight: bold;">gcc (GCC) 11.3.0</span></p>
-                <pre><span style="font-weight: bold;">Arguments</span>: gcc -x c -g -O2 -std=gnu11 -static -lm {0} -o {1}
-                    <pre ># gcc --version<br/>gcc (GCC) 11.3.0<br/>Copyright (C) 2021 Free Software Foundation, Inc.<br/>This is free software; see the source for copying conditions.  There is NO<br/>warranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</pre></pre>
-                
-                <!-- CSharp -->
-                <p><span style="font-weight: bold;">C# Mono 6.12</span></p>
-                <pre ><span style="font-weight: bold;">Arguments</span>: csc {0}
-                    <pre ># csc<br/>Microsoft (R) Visual C# Compiler version 3.9.0-6.21124.20 (db94f4cc)<br/>Copyright (C) Microsoft Corporation. All rights reserved.</pre>
-<span style="font-weight: bold;">Arguments</span>: mono ./{submission}.cs
-                    <pre ># mono --version<br/>Mono JIT compiler version 6.12.0.205 (tarball Sun Jul 30 10:33:25 UTC 2023)<br/>Copyright (C) 2002-2014 Novell, Inc, Xamarin Inc and Contributors. www.mono-project.com<br/>&nbsp;TLS:           __thread<br/>&nbsp;SIGSEGV:       normal<br/>&nbsp;Notifications: epoll<br/>&nbsp;Architecture:  amd64<br/>&nbsp;Disabled:      none<br/>&nbsp;Misc:          softdebug<br/>&nbsp;Interpreter:   yes<br/>&nbsp;LLVM:          supported, not enabled.<br/>&nbsp;Suspend:       hybrid<br/>&nbsp;GC:            sgen (concurrent by default)</pre></pre>
+        </p>
+        <details>
+        <summary>g++ (GCC) 11.3.0</summary>
+        <pre>Arguments: g++ -x c++ -g -DMOG -O2 -std=gnu++20 -static {0} -o {1}
+# g++ --version
+g++ (GCC) 11.3.0
+Copyright (C) 2021 Free Software Foundation, Inc.
+This is free software; see the source for copying conditions.  There is NO
+warranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</pre>
+        </details>
+        <details>
+        <summary>gcc (GCC) 11.3.0</summary>
+        <pre>Arguments: gcc -x c -g -O2 -std=gnu11 -static -lm {0} -o {1}
+# gcc --version
+gcc (GCC) 11.3.0
+Copyright (C) 2021 Free Software Foundation, Inc.
+This is free software; see the source for copying conditions.  There is NO
+warranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</pre>
+        </details>
+        <details>
+        <summary>C# Mono 6.12</summary>
+        <pre>Arguments: csc {0}
+# csc
+Microsoft (R) Visual C# Compiler version 3.9.0-6.21124.20 (db94f4cc)
+Copyright (C) Microsoft Corporation. All rights reserved.
 
-                <!-- PyPy -->
-                <p><span style="font-weight: bold;">PyPy 7.3.10</span></p>
-                <pre><span style="font-weight: bold;">Arguments</span>: pypy {0}
-                    <pre ># pypy --version<br/>Python 3.9.15 (21401ebc2df332b6be6e3d364a985e951a72bbbd, Dec 05 2022, 18:37:07)<br/>[PyPy 7.3.10 with GCC 10.2.1 20210130 (Red Hat 10.2.1-11)]</pre></pre>
-                
-                <!-- CPython -->
-                <p><span style="font-weight: bold;">Python 3.9.18</span></p>
-                <pre><span style="font-weight: bold;">Arguments</span>: python3 -O {0}
-                    <pre ># python3 -VV<br/>Python 3.9.18 (main, Aug 26 2023, 11:50:23)<br/>[GCC 10.3.1 20211027]</pre></pre>
-                
-                <!-- Java -->
-                <p>
-                    <span style="font-weight: 700;">OpenJDK 17.0.8</span>
-                    <div display="block">
-                        ⚠️ You must have a class named <i>Main</i> that contains the
-                        <i>main</i> static method. This method is the entry point of
-                        your program.
-                    </div>
-                </p>
-                <pre><span style="font-weight: bold;">Arguments</span>: javac -cp ".;*" {0}
-                    <pre># javac --version<br/>javac 17.0.8</pre>
-<span style="font-weight: bold;">Arguments</span>: java -Dfile.encoding=UTF-8 -XX:+UseSerialGC -Xms32m -Xmx{memory_limit*1024}M -Xss64m -DMOG=true Main
-                    <pre ># java --version<br/>openjdk 17.0.8 2023-07-18<br/>OpenJDK Runtime Environment (build 17.0.8+7-alpine-r0)<br/>OpenJDK 64-Bit Server VM (build 17.0.8+7-alpine-r0, mixed mode, sharing)</pre></pre>
+Arguments: mono ./{submission}.cs
+# mono --version
+Mono JIT compiler version 6.12.0.205 (tarball Sun Jul 30 10:33:25 UTC 2023)
+Copyright (C) 2002-2014 Novell, Inc, Xamarin Inc and Contributors. www.mono-project.com
+&nbsp;TLS:           __thread
+&nbsp;SIGSEGV:       normal
+&nbsp;Notifications: epoll
+&nbsp;Architecture:  amd64
+&nbsp;Disabled:      none
+&nbsp;Misc:          softdebug
+&nbsp;Interpreter:   yes
+&nbsp;LLVM:          supported, not enabled.
+&nbsp;Suspend:       hybrid
+&nbsp;GC:            sgen (concurrent by default)</pre>
+        </details>
+        <details>
+        <summary>PyPy 7.3.10</summary>
+        <pre>Arguments: pypy {0}
+# pypy --version
+Python 3.9.15 (21401ebc2df332b6be6e3d364a985e951a72bbbd, Dec 05 2022, 18:37:07)
+[PyPy 7.3.10 with GCC 10.2.1 20210130 (Red Hat 10.2.1-11)]</pre>
+        </details>
+        <details>
+        <summary>Python 3.9.18</summary>
+        <pre>Arguments: python3 -O {0}
+# python3 -VV
+Python 3.9.18 (main, Aug 26 2023, 11:50:23)
+[GCC 10.3.1 20211027]</pre>
+        </details>
+        <details>
+        <summary>OpenJDK 17.0.8</summary>
+        <p>⚠️ You must have a class named <i>Main</i> that contains the <i>main</i> static method. This method is the entry point of your program.</p>
+        <pre>Arguments: javac -cp ".;*" {0}
+# javac --version
+javac 17.0.8
 
-                <!-- Kotlin -->
-                <p><span style="font-weight: bold;">Kotlin 1.7.21</span></p>
-                <pre><span style="font-weight: bold;">Arguments</span>: kotlinc -d . {0}
-                    <pre># kotlinc -version<br/>info: kotlinc-jvm 1.7.21 (JRE 17.0.8+7-alpine-r0)</pre>
-<span style="font-weight: bold;">Arguments</span>: kotlin -Dfile.encoding=UTF-8 -J-XX:+UseSerialGC -J-Xms32M -J-Xmx{memory_limit*1024}M -J-Xss64m -J-DMOG=true MainKt
-                    <pre># kotlin -version<br/>Kotlin version 1.7.21-release-272 (JRE 17.0.8+7-alpine-r0)</pre></pre>
-            </div>
+Arguments: java -Dfile.encoding=UTF-8 -XX:+UseSerialGC -Xms32m -Xmx{memory_limit*1024}M -Xss64m -DMOG=true Main
+# java --version
+openjdk 17.0.8 2023-07-18
+OpenJDK Runtime Environment (build 17.0.8+7-alpine-r0)
+OpenJDK 64-Bit Server VM (build 17.0.8+7-alpine-r0, mixed mode, sharing)</pre>
+        </details>
+        <details>
+        <summary>Kotlin 1.7.21</summary>
+        <pre>Arguments: kotlinc -d . {0}
+# kotlinc -version
+info: kotlinc-jvm 1.7.21 (JRE 17.0.8+7-alpine-r0)
 
-            <h3>Which kind of input/output can I use?</h3>
-            <p>
+Arguments: kotlin -Dfile.encoding=UTF-8 -J-XX:+UseSerialGC -J-Xms32M -J-Xmx{memory_limit*1024}M -J-Xss64m -J-DMOG=true MainKt
+# kotlin -version
+Kotlin version 1.7.21-release-272 (JRE 17.0.8+7-alpine-r0)</pre>
+        </details>
+
+        <h2>Which kind of input/output can I use?</h2>
+        <p>
                 MOG only supports the standard input and output, the system does not allow you manipulate files,
                 otherwise, will be sentenced for Runtime Error or Wrong Answer.
-            </p>
-            <h3>When I submit a program, which are the possible results?</h3>
-            <p>
+        </p>
+        <h2>When I submit a program, which are the possible results?</h2>
+        <p>
                 Here is a list with the possible submission results you can get:
-            </p>
-            <ol>
+        </p>
+        <ol>
                 <li><strong>Pending</strong> &#x2013; Your solution is waiting for judgment, this process is generally not very long.</li>
                 <li><strong>Compiling</strong> &#x2013; Your code is being compiled.</li>
                 <li><strong>Compilation Error</strong> &#x2013; Your code couldn't be compiled. You can see the errors at the submission's details.</li>
@@ -86,107 +118,52 @@
                 <li><strong>Idleness Limit Exceeded</strong> &#x2013; Your program waste too much time in idle status (IO, CPU waiting, etc.).</li>
                 <li><strong>Memory Limit Exceeded</strong> &#x2013; The running memory of your program is beyond the problem memory limit.</li>
                 <li><strong>Internal Error</strong> &#x2013; There was an error on MOG system.</li>
-            </ol>
+        </ol>
 
-            <h3>Which kind of errors will be penalized during a contest?</h3>
-            <ol>
+        <h2>Which kind of errors will be penalized during a contest?</h2>
+        <ol>
                 <li><strong>Wrong Answer</strong></li>
                 <li><strong>Runtime Error</strong></li>
                 <li><strong>Time Limit Exceeded</strong></li>
                 <li><strong>Idleness Limit Exceeded</strong></li>
                 <li><strong>Memory Limit Exceeded</strong></li>
-            </ol>
+        </ol>
 
-            <h3>Problem Score</h3>
-            <p style="text-align: justify;">
+        <h2>Problem Score</h2>
+        <p>
                 Once a user solves a new problem his score will increase in
                 value equal to the problem score. A problem is considered
                 solved if the user accepted it in a real or virtual contest
                 too, thus no extra submissions are needed.
-            </p>
+        </p>
 
-            <p style="text-align: justify;">
+        <p>
                 The problem score formula is quite simple:
                 $\large{\lfloor \frac{108}{12 + S} \rfloor + 1}$, where $S$ is the
                 different number of users who solve the problem. The problem
                 score is an integer between $1$ and $10$ inclusive and of course, the
                 more users solve a problem, the lower the score will be.
-            </p>
+        </p>
 
-            <h3>How to solve A+B problem ?</h3>
-            <p>Given two small integers $A$ and $B$ what is the result of $A + B$ ?</p>
-
-            {#<!-- <small class="uniform-text">ASM</small> -->#}
-            {#<!-- <textarea class="code" data-mode="gas" data-url="{% static 'mog/aplusb/aplusb.asm.txt' %}"></textarea> -->#}
-
-            <small class="uniform-text">C++</small>
-            <textarea class="code" data-mode="text/x-c++src" data-url="{% static 'mog/aplusb/aplusb.cpp.txt' %}"></textarea>
-
-            <small class="uniform-text">C</small>
-            <textarea class="code" data-mode="text/x-csrc" data-url="{% static 'mog/aplusb/aplusb.c.txt' %}"></textarea>
-
-            <small class="uniform-text">C#</small>
-            <textarea class="code" data-mode="text/x-csharp" data-url="{% static 'mog/aplusb/aplusb.cs.txt' %}"></textarea>
-
-            <small class="uniform-text">Java</small>
-            <textarea class="code" data-mode="text/x-java" data-url="{% static 'mog/aplusb/aplusb.java.txt' %}"></textarea>
-
-            <small class="uniform-text">Kotlin</small>
-            <textarea class="code" data-mode="text/x-kotlin" data-url="{% static 'mog/aplusb/aplusb.kt.txt' %}"></textarea>
-
-            <small class="uniform-text">Python</small>
-            <textarea class="code" data-mode="text/x-python" data-url="{% static 'mog/aplusb/aplusb.py3.txt' %}"></textarea>
-
-            {% comment %}
-            <!-- <small class="uniform-text">F#</small>#} -->
-            <!-- <textarea class="code" data-mode="text/x-fsharp" data-url="{% static 'mog/aplusb/aplusb.fs.txt' %}"></textarea> -->
-
-            <!-- <small class="uniform-text">JavaScript</small> -->
-            <!-- <textarea class="code" data-mode="text/javascript" data-url="{% static 'mog/aplusb/aplusb.js.txt' %}"></textarea> -->
-
-            <!-- <small class="uniform-text">Pascal</small> -->
-            <!-- <textarea class="code" data-mode="text/x-pascal" data-url="{% static 'mog/aplusb/aplusb.pas.txt' %}"></textarea> -->
-
-            <!-- <small class="uniform-text">Python2</small> -->
-            <!-- <textarea class="code" data-mode="text/x-python" data-url="{% static 'mog/aplusb/aplusb.py2.txt' %}"></textarea> -->
-
-            <!-- Looks like FSharp? -->
-            <!-- <small class="uniform-text">Tiger</small> -->
-            <!-- <textarea class="code" data-mode="text/x-fsharp" data-url="{% static 'mog/aplusb/aplusb.tig.txt' %}"></textarea> -->
-            {% endcomment %}
-        </div>
+        <h2>How to solve A+B problem ?</h2>
+        <p>Given two small integers $A$ and $B$ what is the result of $A + B$ ?</p>
+        <h3>C++</h3>
+        <textarea data-code="text/x-c++src" data-theme="{% firstof user.profile.theme 'upr' %}" data-url="{% static 'mog/aplusb/aplusb.cpp.txt' %}" data-readonly readonly aria-label="A+B: C++"></textarea>
+        <h3>C</h3>
+        <textarea data-code="text/x-csrc" data-theme="{% firstof user.profile.theme 'upr' %}" data-url="{% static 'mog/aplusb/aplusb.c.txt' %}" data-readonly readonly aria-label="A+B: C"></textarea>
+        <h3>C#</h3>
+        <textarea data-code="text/x-csharp" data-theme="{% firstof user.profile.theme 'upr' %}" data-url="{% static 'mog/aplusb/aplusb.cs.txt' %}" data-readonly readonly aria-label="A+B: C#"></textarea>
+        <h3>Java</h3>
+        <textarea data-code="text/x-java" data-theme="{% firstof user.profile.theme 'upr' %}" data-url="{% static 'mog/aplusb/aplusb.java.txt' %}" data-readonly readonly aria-label="A+B: Java"></textarea>
+        <h3>Kotlin</h3>
+        <textarea data-code="text/x-kotlin" data-theme="{% firstof user.profile.theme 'upr' %}" data-url="{% static 'mog/aplusb/aplusb.kt.txt' %}" data-readonly readonly aria-label="A+B: Kotlin"></textarea>
+        <h3>Python</h3>
+        <textarea data-code="text/x-python" data-theme="{% firstof user.profile.theme 'upr' %}" data-url="{% static 'mog/aplusb/aplusb.py3.txt' %}" data-readonly readonly aria-label="A+B: Python"></textarea>
     </div>
 {% endblock %}
 
-{% block styles %}
-    <link href="/static/mog/plugins/codemirror/lib/codemirror.css" rel="stylesheet"/>
-    <link href="/static/mog/plugins/codemirror/theme/hopscotch.css" rel="stylesheet"/>
-{% endblock %}
-
 {% block scripts %}
-    <script type="text/javascript" src="{% static 'mog/plugins/codemirror/lib/codemirror.js' %}"></script>
-    <script type="text/javascript" src="{% static 'mog/plugins/codemirror/mode/clike/clike.js' %}"></script>
-    <script type="text/javascript" src="{% static 'mog/plugins/codemirror/mode/pascal/pascal.js' %}"></script>
-    <script type="text/javascript" src="{% static 'mog/plugins/codemirror/mode/python/python.js' %}"></script>
-    <script type="text/javascript" src="{% static 'mog/plugins/codemirror/mode/mllike/mllike.js' %}"></script>
-    <script type="text/javascript" src="{% static 'mog/plugins/codemirror/mode/sql/sql.js' %}"></script>
-    <script type="text/javascript" src="{% static 'mog/plugins/codemirror/mode/gas/gas.js' %}"></script>
-    <script type="text/javascript" src="{% static 'mog/plugins/codemirror/mode/javascript/javascript.js' %}"></script>
-
-    <script>
-        $(document).ready(function() {
-            $('textarea.code').each(function() {
-                $(this).load($(this).data('url'), function(response, status, xhr) {
-                    if (status === 'success') {
-                        $(this).text(response);
-                        CodeMirror.fromTextArea(this, {
-                            lineNumbers: true, indentUnit: 4, theme: 'hopscotch', mode: $(this).data('mode'), readOnly: true
-                        });
-                    }
-                });
-            });
-        });
-    </script>
-
-    {% include 'mog/includes/mathjax' %}
+    {% include 'mog/includes/_codemirror.html' %}
+    <script src="{% static 'mog/js/code.js' %}"></script>
+    <script src="{% static 'mog/js/math.js' %}" data-mathjax="{% static 'mog/plugins/MathJax/MathJax.js' %}"></script>
 {% endblock %}

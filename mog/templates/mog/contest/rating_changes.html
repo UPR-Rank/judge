@@ -1,68 +1,36 @@
-{% extends 'mog/base.html' %}
+{% extends 'mog/contest/_base.html' %}
 
 {% load i18n %}
-{% load static %}
 {% load filters %}
 
-{% block title %}{{ contest.name }} | {% trans 'Rating changes' %}{% endblock %}
+{% block tab_title %}{% trans 'Rating changes' %}{% endblock %}
 
-{% block left %}
-    {% include 'mog/contest/_left.html' with contest=contest rating_active='active' %}
-{% endblock %}
-
-{% block content %}
-    <div class="row">
-        <div class="col-md-12">
-            <div class="row">
-                <div class="col-md-12">
-                    <h3 class="title margin-bottom-20">{% trans 'Rating changes' %}</h3>
-                </div>
-
-                <div class="col-md-12">
-                    <table class="table table-bordered table-striped">
-                        <thead>
-                        <tr>
-                            <th class="text-center cell-medium">{% trans "User" %}</th>
-                            <th class="text-center cell-medium">{% trans "Rank" %}</th>
-                            <th class="text-center cell-medium">{% trans "Expected" %}</th>
-                            <th class="text-center cell-small">{% trans "Old rating" %}</th>
-                            <th class="text-center cell-small">{% trans "New rating" %}</th>
-                            <th class="text-center cell-small">{% trans "Change" %}</th>
-                        </tr>
-                        </thead>
-                        <tbody>
-                        {% for change in rating_changes %}
-                            <tr class="text-center">
-                                <td>
-                                    {% include 'mog/user/_link.html' with user=change.profile.user%}
-                                </td>
-                                <td>
-                                    {{ change.rank}}
-                                </td>
-                                <td>
-                                    {{ change.seed | format_float}}
-                                </td>
-                                <td>
-                                    {{ change.old_rating }}
-                                </td>
-                                <td>
-                                    {{ change.new_rating }}
-                                </td>
-                                {% if change.rating > 0 %}
-                                    <td class="text-success">
-                                        <b>+{{ change.rating}}</b>
-                                    </td>
-                                {% else %}
-                                    <td class="text-danger">
-                                        <b>{{ change.rating}}</b>
-                                    </td>
-                                {% endif %}
-                            </tr>
-                        {% endfor %}
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-        </div>
+{% block tab %}
+    <h1 class="visually-hidden">{% trans 'Rating changes' %}</h1>
+    <div class="table-wrap">
+        <table class="data">
+            <thead>
+                <tr>
+                    <th scope="col" class="num">{% trans 'Rank' %}</th>
+                    <th scope="col">{% trans 'User' %}</th>
+                    <th scope="col" class="num">{% trans 'Expected' %}</th>
+                    <th scope="col" class="num">{% trans 'Old rating' %}</th>
+                    <th scope="col" class="num">{% trans 'New rating' %}</th>
+                    <th scope="col" class="num">{% trans 'Difference' %}</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for change in rating_changes %}
+                    <tr {% if change.profile.user == user %}class="mine"{% endif %}>
+                        <td class="num">{{ change.rank }}</td>
+                        <td>{% include 'mog/user/_link.html' with user=change.profile.user %}</td>
+                        <td class="num">{{ change.seed|format_float }}</td>
+                        <td class="num">{{ change.old_rating }}</td>
+                        <td class="num">{{ change.new_rating }}</td>
+                        <td class="num"><b class="verdict-{% if change.rating > 0 %}ac{% else %}wa{% endif %}">{% if change.rating > 0 %}+{% endif %}{{ change.rating }}</b></td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
     </div>
 {% endblock %}

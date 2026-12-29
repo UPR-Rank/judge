@@ -1,0 +1,84 @@
+{# Base de todas las páginas (Bootstrap 5 local, sin CDN ni jQuery). #}
+{% load static %}
+{% load i18n %}
+{% get_current_language as LANGUAGE_CODE %}
+<!DOCTYPE html>
+<html lang="{{ LANGUAGE_CODE }}" data-bs-theme="light">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="description" content="{% block meta_description %}UPR Rank. Programming contests of the Universidad de Pinar del Río.{% endblock %}">
+        {% block metas %}{% endblock %}
+        <title>{% block title %}{% endblock %} | UPR Rank</title>
+        <link rel="icon" type="image/svg+xml" href="{% static 'mog/images/favicon.svg' %}">
+        <script>
+            // Antes de pintar, para que no parpadee el tema equivocado.
+            (function () {
+                var theme = null;
+                try { theme = localStorage.getItem('theme'); } catch (e) {}
+                document.documentElement.dataset.bsTheme =
+                    theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+            })();
+        </script>
+        <link rel="stylesheet" href="{% static 'mog/vendor/bootstrap-5.3.3/bootstrap.min.css' %}">
+        <link rel="stylesheet" href="{% static 'mog/css/tokens.css' %}">
+        <link rel="stylesheet" href="{% static 'mog/css/ui.css' %}">
+        {% block styles %}{% endblock %}
+    </head>
+    <body class="{% block body_class %}{% endblock %}">
+        {% include 'mog/includes/_icons.html' %}
+        <a class="skip-link" href="#main">{% trans 'Skip to content' %}</a>
+
+        {% block header %}
+            {% url 'mog:problems' as problems_url %}{% url 'mog:contests' as contests_url %}{% url 'mog:submissions' as submissions_url %}
+            {% url 'mog:users' as users_url %}{% url 'mog:posts' as posts_url %}{% url 'mog:faq' as faq_url %}
+            <header class="topbar">
+                <nav class="navbar navbar-expand-lg container-xl" aria-label="{% trans 'Main' %}">
+                    <button class="icon-btn d-lg-none" type="button" data-bs-toggle="collapse" data-bs-target="#nav" aria-controls="nav" aria-expanded="false" aria-label="{% trans 'Menu' %}">
+                        <svg class="icon" aria-hidden="true"><use href="#i-menu"/></svg>
+                    </button>
+                    <a class="brand" href="{% url 'mog:index' %}">{% include 'mog/includes/_logo.html' %}</a>
+                    <div class="collapse navbar-collapse" id="nav">
+                        <ul class="navbar-nav">
+                            <li><a class="nav-link" href="{{ problems_url }}" {% if request.path == problems_url %}aria-current="page"{% endif %}>{% trans 'Problems' %}</a></li>
+                            <li><a class="nav-link" href="{{ contests_url }}" {% if request.path == contests_url %}aria-current="page"{% endif %}>{% trans 'Contests' %}</a></li>
+                            <li><a class="nav-link" href="{{ submissions_url }}" {% if request.path == submissions_url %}aria-current="page"{% endif %}>{% trans 'Submissions' %}</a></li>
+                            <li><a class="nav-link" href="{{ users_url }}" {% if request.path == users_url %}aria-current="page"{% endif %}>{% trans 'Users' %}</a></li>
+                            <li><a class="nav-link" href="{{ posts_url }}" {% if request.path == posts_url %}aria-current="page"{% endif %}>{% trans 'Posts' %}</a></li>
+                            <li><a class="nav-link" href="{{ faq_url }}" {% if request.path == faq_url %}aria-current="page"{% endif %}>{% trans 'FAQ' %}</a></li>
+                        </ul>
+                    </div>
+                    <div class="tools">{% include 'mog/includes/_header_tools.html' %}</div>
+                </nav>
+            </header>
+        {% endblock %}
+
+        {% if messages %}
+            <div class="flash" role="status">
+                {% for message in messages %}
+                    <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible">
+                        {% if 'secure' in message.tags %}{{ message|safe }}{% else %}{{ message }}{% endif %}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="{% trans 'Close' %}"></button>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        {% block body %}
+            <main id="main" class="container-xl page" tabindex="-1">{% block content %}{% endblock %}</main>
+            <footer class="footer container-xl">
+                <span>&copy; {% now "Y" %} UPR Rank &middot; Universidad de Pinar del Río</span>
+                <span>{% trans 'Server time' %}: {% now "Y-m-d H:i" %}</span>
+                <a href="{% url 'mog:privacy' %}">{% trans 'Privacy Policy' %}</a>
+                <a href="https://github.com/UPR-Rank/judge">GitHub</a>
+            </footer>
+        {% endblock %}
+
+        {% if user.is_authenticated %}{% include 'mog/includes/_reporter.html' %}{% endif %}
+
+        <script src="{% static 'mog/vendor/bootstrap-5.3.3/bootstrap.bundle.min.js' %}"></script>
+        <script src="{% static 'mog/js/ui.js' %}"></script>
+        {% if user.is_authenticated %}<script src="{% static 'mog/js/reporter.js' %}"></script>{% endif %}
+        {% block scripts %}{% endblock %}
+    </body>
+</html>

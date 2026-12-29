@@ -1,0 +1,7 @@
+{% load i18n %}
+<div class="sample">
+    <div class="sample-head">{% trans 'Input' %}<button type="button" class="icon-btn" data-copy aria-label="{% trans 'Copy' %}: {% trans 'Input' %}" title="{% trans 'Copy' %}"><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg></button></div>
+    <pre tabindex="0">{{ si }}</pre>
+    <div class="sample-head">{% trans 'Output' %}<button type="button" class="icon-btn" data-copy aria-label="{% trans 'Copy' %}: {% trans 'Output' %}" title="{% trans 'Copy' %}"><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg></button></div>
+    <pre tabindex="0">{{ so }}</pre>
+</div>

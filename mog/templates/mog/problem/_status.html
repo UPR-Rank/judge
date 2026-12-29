@@ -1,0 +1,2 @@
+{% load i18n %}
+{% if status == 'solved' %}<svg class="icon st-solved" role="img" aria-label="{% trans 'Solved' %}"><title>{% trans 'Solved' %}</title><use href="#i-check"/></svg>{% elif status == 'attempted' %}<svg class="icon st-tried" role="img" aria-label="{% trans 'Attempted' %}"><title>{% trans 'Attempted' %}</title><use href="#i-tried"/></svg>{% endif %}

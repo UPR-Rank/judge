@@ -1,13 +1,5 @@
 {% load static %}
-
-<a class="social-button" href="{% url "social:begin" "github" %}">
-    <img src="{% static 'mog/images/github.png' %}">
-</a>
-
-<a class="social-button" href="{% url "social:begin" "google-oauth2" %}">
-    <img src="{% static 'mog/images/google-plus.png' %}">
-</a>
-
-{% comment %} <a class="social-button" href="{% url "social:begin" "facebook" %}">
-    <img src="{% static 'mog/images/fl.png' %}">
-</a> {% endcomment %}
+<div class="social">
+    <a class="btn btn-soft" href="{% url 'social:begin' 'github' %}{% if next %}?next={{ next|urlencode }}{% endif %}"><img class="invert" src="{% static 'mog/images/github-mark.svg' %}" alt="" width="18" height="18">GitHub</a>
+    <a class="btn btn-soft" href="{% url 'social:begin' 'google-oauth2' %}{% if next %}?next={{ next|urlencode }}{% endif %}"><img src="{% static 'mog/images/google-g.svg' %}" alt="" width="18" height="18">Google</a>
+</div>

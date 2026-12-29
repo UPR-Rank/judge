@@ -1,63 +1,19 @@
-{% extends 'mog/base.html' %}
+{% extends 'mog/contest/_base.html' %}
 
-{% load static %}
 {% load i18n %}
 
-{% block title %}Create problem{% endblock %}
+{% block tab_title %}{% trans 'Create problem' %}{% endblock %}
 
-{% block left %}
-    {% include 'mog/contest/_left.html' with contest=contest %}
-{% endblock %}
-
-{% block content %}
-    <div class="row">
-        <div class="col-md-12">
-            <h3 class="title">{% trans 'Create problem' %}
-                <small><i>{{ contest.name }}</i></small>
-            </h3>
+{% block tab %}
+    <h1 class="section-title">{% trans 'Create problem' %}</h1>
+    <form action="{% url 'mog:contest_create_problem' contest.id %}" method="post" class="form-wide">
+        {% csrf_token %}
+        {% include 'mog/includes/_form_ui.html' %}
+        <div class="form-actions">
+            <a href="{% url 'mog:contest_problems' contest.id %}" class="btn btn-soft">{% trans 'Cancel' %}</a>
+            <button class="btn btn-cta">{% trans 'Create' %}</button>
         </div>
-
-        <div class="col-md-12">
-            <form action="{% url 'mog:contest_create_problem' contest.id %}" method="post">
-                {% csrf_token %}
-                {% include 'mog/includes/form.html' with form=form %}
-                <div class="row">
-                    <div class="col-md-3 col-md-offset-3">
-                        <a href="{% url 'mog:index' %}" class="btn btn-lg btn-default btn-block">Cancel</a>
-                    </div>
-                    <div class="col-md-3">
-                        <button class="btn btn-lg btn-primary btn-block" type="submit">Create</button>
-                    </div>
-                </div>
-            </form>
-        </div>
-    </div>
+    </form>
 {% endblock %}
 
-{% block styles %}
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/summernote/0.6.7/summernote.min.css" integrity="sha256-LtkRmRit98lUHXAO6AkQ740CIP8xLrzmSMW+weZj/Ys=" crossorigin="anonymous" />
-    
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/simplemde/latest/simplemde.min.css">
-
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/jquery-minicolors/2.2.6/jquery.minicolors.min.css" integrity="sha256-2RwM3b9l2phMxtm6wE9pe2qUDY4J+IONK0lyuXH9mzM=" crossorigin="anonymous" />
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.3.0/css/font-awesome.min.css" integrity="sha256-VBrFgheoreGl4pKmWgZh3J23pJrhNlSUOBek+8Z2Gv0=" crossorigin="anonymous" />
-{% endblock %}
-
-{% block scripts %}
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/summernote/0.6.7/summernote.min.js" integrity="sha256-h14wZWLJSYljixnsAiegAH/D/hSC9DLl55Jd3+PQSBM=" crossorigin="anonymous"></script>
-    
-    <script src="https://cdn.jsdelivr.net/simplemde/latest/simplemde.min.js"></script>
-
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-minicolors/2.2.6/jquery.minicolors.min.js" integrity="sha256-V5ebkEjJU7qHZIKg2pzzKiH/Ghw1AJgRfKvgMyw09ug=" crossorigin="anonymous"></script>
-
-    <script>
-        $(document).ready(function() {
-            $('#id_balloon').minicolors({
-                theme: 'bootstrap',
-                position: 'top left'
-            });
-        });
-    </script>
-
-    {% include 'mog/includes/mathjax' %}
-{% endblock %}
+{% block scripts %}{% include 'mog/includes/_editor.html' %}{% endblock %}

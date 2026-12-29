@@ -8,6 +8,7 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.http import Http404, HttpResponseForbidden
 from django.shortcuts import render, get_object_or_404, redirect
+from django.urls import reverse
 from django.utils.decorators import method_decorator
 from django.views import View
 from django.utils.translation import gettext_lazy as _
@@ -16,6 +17,7 @@ from api.models import Submission, Compiler, Problem, Result
 from judging.tasks import enqueue_grading
 from mog.helpers import filter_submissions, get_paginator
 
+from mog.views.problem import problem_context
 from mog.gating import (
     contest_actions_are_blocked_for_user,
     user_is_admin,
@@ -66,6 +68,11 @@ def submission(request, submission_id):
     )
 
 
+def own_submissions_url(problem):
+    """The problem page, opened on the user's own submissions."""
+    return reverse("mog:problem", args=(problem.id, problem.slug)) + "#submissions"
+
+
 class Submit(View):
     @method_decorator(login_required)
     def get(self, request, problem_id, *args, **kwargs):
@@ -86,11 +93,8 @@ class Submit(View):
 
         return render(
             request,
-            "mog/submit/submit.html",
-            {
-                "problem": problem,
-                "compilers": Compiler.objects.filter(active=True).order_by("id"),
-            },
+            "mog/problem/detail.html",
+            {**problem_context(request, problem), "view": "code"},
         )
 
     @method_decorator(login_required)
@@ -191,7 +195,7 @@ class Submit(View):
             ):
                 msg = _("Sending same submission twice too quickly.")
                 messages.info(request, msg, extra_tags="warning")
-                return redirect("mog:contest_submissions", problem.contest.id)
+                return redirect(own_submissions_url(problem))
 
         # determine whether the current submission was sent in normal,
         # froze or death time.
@@ -231,7 +235,7 @@ class Submit(View):
                 profile.compiler = compiler
                 profile.save()
 
-        return redirect("mog:contest_submissions", problem.contest_id)
+        return redirect(own_submissions_url(problem))
 
 
 @login_required

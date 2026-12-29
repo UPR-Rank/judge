@@ -1,58 +1,66 @@
-{% extends 'mog/base.html' %}
+{% extends 'mog/base_ui.html' %}
 
 {% load static %}
 {% load filters %}
 {% load security %}
 {% load i18n %}
 
-{% block title %}{% trans 'Submission' %} {{ submission.id }}{% endblock %}
+{% block title %}{% blocktrans with id=submission.id %}Submission {{ id }}{% endblocktrans %}{% endblock %}
 
 {% block styles %}
-    <link href="{% static 'mog/plugins/codemirror/lib/codemirror.css' %}" rel="stylesheet" />
-
-    {% with turl=user|theme_url %}
-        {% if turl %}
-            <link href="{% static turl %}" rel="stylesheet" />
-        {% endif %}
-    {% endwith %}
+    <link rel="stylesheet" href="{% static 'mog/plugins/codemirror/lib/codemirror.css' %}">
+    {% if user.profile.theme %}<link rel="stylesheet" href="{% static user|theme_url %}">{% endif %}
+    <link rel="stylesheet" href="{% static 'mog/css/code.css' %}">
 {% endblock %}
 
-{% block main %}
-
-    <div class="row">
-        <div class="col-md-12">
-            {% with submissions=submission|put_into_array  %}
-                {% include 'mog/submission/_list.html' with submissions=submissions %}
-            {% endwith %}
-        </div>
-
-        <div class="col-md-12">
-            <div>
-                <small class="uniform-text uniform-big">{% trans 'Code' %}</small>
-                <textarea id="source" class="{{ submission.compiler.language|lower }}">{{ submission.source }}</textarea>
-            </div>
-            {% if user|can_see_judgment_details_of:submission and submission.judgement_details %}
-                <div class="margin-top-20">
-                    <small class="uniform-text uniform-big">{% trans 'Judgement Details' %}</small>
-                    <pre>{{ submission.judgement_details }}</pre>
+{% block content %}
+    <div data-live="submission">
+        {% with show_details=user|can_see_details_of:submission %}
+            <div class="page-head">
+                <div>
+                    {% if not show_details %}
+                        <h1 class="page-title">{% trans 'Hidden result' %}</h1>
+                        <p class="muted">{% trans 'Results stay hidden during the last minutes of the contest.' %}</p>
+                    {% else %}
+                        <h1 class="page-title verdict verdict-{{ submission.result|verdict_class }}">{{ submission.result.name }}</h1>
+                        {% if submission.result|verdict_class == 'pending' %}<p class="muted" data-pending role="status">{% trans 'In the queue. This page updates by itself.' %}</p>{% endif %}
+                    {% endif %}
+                    <p>
+                        {% blocktrans with id=submission.id %}Submission {{ id }}{% endblocktrans %} ·
+                        <a href="{% url 'mog:problem' submission.problem.id submission.problem.slug %}">{{ submission.problem.full_title }}</a> ·
+                        {% if submission.instance.team %}{% include 'mog/team/_team_link.html' with user=submission.user team=submission.instance.team %}{% else %}{% include 'mog/user/_link.html' with user=submission.user %}{% endif %}
+                        {% if submission.hidden %}<span class="chip">{% trans 'Hidden' %}</span>{% endif %}
+                    </p>
                 </div>
+                {% if user|can_rejudge:submission %}
+                    <form action="{% url 'mog:submission_rejudge' submission.id %}" method="post">
+                        {% csrf_token %}
+                        <button class="btn btn-soft">{% trans 'Rejudge' %}</button>
+                    </form>
+                {% endif %}
+            </div>
+
+            <dl class="facts">
+                <div><dt>{% trans 'Language' %}</dt><dd>{{ submission.compiler.name }}</dd></div>
+                {% if show_details and submission.result|verdict_class != 'pending' %}
+                    <div><dt>{% trans 'Time' %}</dt><dd>{{ submission.execution_time }} ms</dd></div>
+                    <div><dt>{% trans 'Memory' %}</dt><dd>{{ submission.memory_used|format_memory }}</dd></div>
+                {% endif %}
+                <div><dt>{% trans 'Date' %}</dt><dd>{{ submission.date|date:"d/m/Y H:i:s" }}</dd></div>
+            </dl>
+
+            {% if user|can_see_judgment_details_of:submission and submission.judgement_details %}
+                <h2 class="section-title">{% trans 'Judgement Details' %}</h2>
+                <pre class="block" tabindex="0">{{ submission.judgement_details }}</pre>
             {% endif %}
-        </div>
+        {% endwith %}
     </div>
+
+    <h2 class="section-title">{% trans 'Code' %}</h2>
+    <textarea data-code="{{ submission.compiler|compiler_mime }}" data-theme="{% firstof user.profile.theme 'upr' %}" data-readonly readonly aria-label="{% trans 'Source code' %}">{{ submission.source }}</textarea>
 {% endblock %}
 
 {% block scripts %}
-    <script type="text/javascript" src="{% static 'mog/plugins/codemirror/lib/codemirror.js' %}"></script>
-
-    {% static '' as BASE_URL %}
-
-    {% with mode=submission.compiler|compiler_mode %}
-        <script type="text/javascript" src="{{ BASE_URL }}mog/plugins/codemirror/mode/{{ mode }}/{{ mode }}.js"></script>
-        <script>
-            var sourceArea = document.getElementById('source');
-            CodeMirror.fromTextArea(sourceArea, {
-                mode: '{{ mode }}', theme: '{{ user|theme_name }}', readOnly: true, lineNumbers: true
-            });
-        </script>
-    {% endwith %}
+    {% include 'mog/includes/_codemirror.html' %}
+    <script src="{% static 'mog/js/code.js' %}"></script>
 {% endblock %}

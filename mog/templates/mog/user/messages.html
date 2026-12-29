@@ -3,73 +3,26 @@
 {% load i18n %}
 {% load humanize %}
 
-{% block _messages %}active{% endblock %}
+{% block tab %}
+    <h2 class="section-title">{% trans 'Inbox' %}</h2>
+    {% for message in inbox %}
+        <details class="message">
+            <summary><b>{{ message.subject }}</b> <span class="muted">{{ message.source.username }} · {{ message.date|naturaltime }}</span></summary>
+            <div class="prose">{{ message.body|linebreaks }}</div>
+            <h3>{% trans 'Reply' %} {% include 'mog/user/_link.html' with user=message.source %}</h3>
+            {% include 'mog/message/_send_message.html' with target=message.source redirect_url=request.path key=message.id %}
+        </details>
+    {% empty %}
+        <p class="muted">{% trans 'No message received!' %}</p>
+    {% endfor %}
 
-{% block content2 %}
-    <div class="row">
-        <div class="col-md-12">
-            <ul class="nav nav-tabs">
-                <li class="active"><a data-toggle="tab" href="#inbox">{% trans 'Inbox' %} </a></li>
-                <li><a data-toggle="tab" href="#outbox">{% trans 'Outbox' %}</a></li>
-            </ul>
-
-            <div class="tab-content margin-top-10">
-                <div id="inbox" class="tab-pane fade in active">
-                    <table class="table table-bordered table-striped">
-                        <thead>
-                            <tr>
-                                <th>{% trans 'From' %}</th>
-                                <th>{% trans 'Subject' %}</th>
-                                <th>{% trans 'Date' %}</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {% for message in inbox %}
-                                <tr>
-                                    <td>{% include 'mog/user/_link.html' with user=message.source %}</td>
-                                    <td>
-                                        <a href="#" data-toggle="modal"
-                                           data-target="#message-received-{{ message.id }}">{{ message.subject }}</a>
-                                        {% include 'mog/message/_message_received.html' with message=message %}
-                                    </td>
-                                    <td>{{ message.date|naturaltime }}</td>
-                                </tr>
-                            {% empty %}
-                                <tr><td colspan="3">{% trans 'No message received!' %}</td></tr>
-                            {% endfor %}
-
-                            {% include 'mog/message/_send_message.html' with redirect_url=request.path %}
-                        </tbody>
-                    </table>
-                </div>
-
-                <div id="outbox" class="tab-pane fade fade">
-                    <table class="table table-bordered table-striped">
-                        <thead>
-                            <tr>
-                                <th>{% trans 'To' %}</th>
-                                <th>{% trans 'Subject' %}</th>
-                                <th>{% trans 'Date' %}</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {% for message in outbox %}
-                                <tr>
-                                    <td>{% include 'mog/user/_link.html' with user=message.target %}</td>
-                                    <td>
-                                        <a href="#" data-toggle="modal"
-                                           data-target="#message-sent-{{ message.id }}">{{ message.subject }}</a>
-                                        {% include 'mog/message/_message_sent.html' with message=message %}
-                                    </td>
-                                    <td>{{ message.date|naturaltime }}</td>
-                                </tr>
-                            {% empty %}
-                                <tr><td colspan="3">{% trans 'No message sent!' %}</td></tr>
-                            {% endfor %}
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-        </div>
-    </div>
+    <h2 class="section-title">{% trans 'Outbox' %}</h2>
+    {% for message in outbox %}
+        <details class="message">
+            <summary><b>{{ message.subject }}</b> <span class="muted">{{ message.target.username }} · {{ message.date|naturaltime }}</span></summary>
+            <div class="prose">{{ message.body|linebreaks }}</div>
+        </details>
+    {% empty %}
+        <p class="muted">{% trans 'No message sent!' %}</p>
+    {% endfor %}
 {% endblock %}

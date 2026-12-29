@@ -1,0 +1,11 @@
+{% load i18n %}
+{% if contest.allow_teams %}
+    <div class="field">
+        <label for="team-{{ contest.id }}">{% trans 'Participate as' %}</label>
+        <select id="team-{{ contest.id }}" name="team">
+            <option value="">{% trans 'Individual' %}</option>
+            {% for team in user.profile.teams.all %}<option value="{{ team.id }}">{{ team.name }}</option>{% endfor %}
+        </select>
+        <div class="help">{% trans 'If you select a team then virtual participation for other team members will be disabled. So, pick one if and only if your teammates are ready to compete with you.' %}</div>
+    </div>
+{% endif %}

@@ -78,10 +78,14 @@ def claim_next_pending_submission():
     get it: the loser raises instead of blocking, and moves on to the next
     one. The submission is flipped to compiling inside the same transaction,
     so it is invisible to other graders as soon as it is claimed.
+
+    Only the submission row is locked (``of``). Locking the joined result,
+    problem and compiler too made the claim fail whenever another submission
+    was being created at that moment.
     """
     with transaction.atomic():
         submission = (
-            Submission.objects.select_for_update(nowait=True)
+            Submission.objects.select_for_update(nowait=True, of=("self",))
             .select_related("compiler", "problem")
             .filter(result__name__iexact=PENDING)
             .order_by("id")
@@ -106,7 +110,7 @@ def claim_submission(submission_id):
     """
     with transaction.atomic():
         submission = (
-            Submission.objects.select_for_update(nowait=True)
+            Submission.objects.select_for_update(nowait=True, of=("self",))
             .select_related("compiler", "problem")
             .filter(pk=submission_id)
             .filter(result__name__iexact=PENDING)
@@ -155,6 +159,14 @@ def stalled_submissions(timeout=None, now=None):
         .order_by("claimed_at")
         .only("id", "result__name", "claimed_at")
     )
+
+
+def overdue_submissions():
+    """Submissions nobody has claimed for longer than the claim timeout."""
+    return Submission.objects.filter(
+        result__name__iexact=PENDING,
+        date__lt=timezone.now() - timedelta(seconds=settings.GRADER_CLAIM_TIMEOUT),
+    ).order_by("id")
 
 
 def reset_to_pending(submission_id, sleep=5, trials=100):

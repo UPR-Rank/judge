@@ -1,0 +1,69 @@
+{# Las acciones de rating, descongelar y exportar solo las aceptan las vistas para administradores. #}
+{% load i18n %}
+{% load security %}
+{% if user|can_edit_contest:contest or user|can_see_saris:contest %}
+    <div class="dropdown">
+        <button class="btn btn-soft dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">{% trans 'Actions' %}</button>
+        <ul class="dropdown-menu dropdown-menu-end">
+            {% if user|can_edit_contest:contest %}
+            <li><a class="dropdown-item" href="{% url 'mog:contest_edit' contest.id %}">{% trans 'Edit contest' %}</a></li>
+            {% endif %}
+            {% if user|is_admin %}
+            <li><a class="dropdown-item" href="{% url 'mog:contest_registration' contest.id %}">{% trans 'Registration' %}</a></li>
+            <li><a class="dropdown-item" href="{% url 'mog:contest_manage' contest.id %}">{% trans 'Import Teams' %}</a></li>
+            <li><a class="dropdown-item" href="{% url 'mog:contest_permission' contest.id %}">{% trans 'Manage Permissions' %}</a></li>
+            <li><hr class="dropdown-divider"></li>
+            <li>
+                <form action="{% url 'mog:contest_unfreeze' contest.id %}" method="post">{% csrf_token %}<button class="dropdown-item">{% trans 'Unfreeze contest' %}</button></form>
+            </li>
+            <li>
+                <form action="{% url 'mog:rate_contest' contest.id %}" method="post">{% csrf_token %}<button class="dropdown-item">{% trans 'Rate contest' %}</button></form>
+            </li>
+            <li>
+                <form action="{% url 'mog:rate_contest' contest.id %}" method="post">{% csrf_token %}<input type="hidden" name="force_rate" value="on"><button class="dropdown-item">{% trans 'Force rate contest' %}</button></form>
+            </li>
+            <li>
+                <form action="{% url 'mog:unrate_contest' contest.id %}" method="post">{% csrf_token %}<button class="dropdown-item">{% trans 'Unrate contest' %}</button></form>
+            </li>
+            <li><hr class="dropdown-divider"></li>
+            <li><a class="dropdown-item" href="{% url 'mog:contest_stats' contest.id %}">{% trans 'Get stats' %}</a></li>
+            <li><a class="dropdown-item" href="{% url 'mog:contest_csv' contest.id %}">{% trans 'Export ranking CSV' %}</a></li>
+            <li><a class="dropdown-item" href="{% url 'mog:contest_baylor' contest.id %}">{% trans 'Export Baylor' %}</a></li>
+            <li><a class="dropdown-item" href="{% url 'mog:contest_submissions_export' contest.id %}">{% trans 'Export submissions' %}</a></li>
+            {% endif %}
+            {% if user|can_see_saris:contest %}<li><button type="button" class="dropdown-item" data-dialog="saris">S4RiS…</button></li>{% endif %}
+            {% if user|can_remove_contest:contest %}
+            <li><hr class="dropdown-divider"></li>
+                <li><button type="button" class="dropdown-item text-wa" data-dialog="remove-contest">{% trans 'Remove Contest' %}…</button></li>
+            {% endif %}
+        </ul>
+    </div>
+
+    {% if user|can_remove_contest:contest %}
+        {% url 'mog:contest_remove' contest.id as action %}{% trans 'Remove Contest' as button %}
+        {% trans 'If you remove this contest all submissions related with it will be removed too.' as text %}
+        {% include 'mog/includes/_confirm.html' with id='remove-contest' title=button danger=True %}
+    {% endif %}
+
+    {% if user|can_see_saris:contest %}
+        <dialog id="saris" class="dialog" aria-labelledby="saris-title">
+            <h2 id="saris-title">S4RiS</h2>
+            <form action="{% url 'mog:contest_saris' contest.id %}" method="post" target="_blank">
+                {% csrf_token %}
+                <div class="field">
+                    <label for="saris-group">{% trans 'Select group to show or download' %}</label>
+                    <select id="saris-group" name="group">
+                        <option value="">{% trans 'All' %}</option>
+                        {% for group in contest.group_names %}{% if group %}<option value="{{ group }}">{{ group }}</option>{% endif %}{% endfor %}
+                    </select>
+                </div>
+                <p><a href="https://neosaris.huronos.org/" target="_blank" rel="noopener">{% trans 'Open neoSaris' %}</a></p>
+                <div class="actions">
+                    <button type="submit" class="btn btn-soft" formmethod="dialog">{% trans 'Cancel' %}</button>
+                    <button type="submit" class="btn btn-soft" formmethod="get" formaction="{% url 'mog:download_json_saris' contest.id %}">{% trans 'Download JSON' %}</button>
+                    <button type="submit" class="btn btn-cta">{% trans 'Show' %}</button>
+                </div>
+            </form>
+        </dialog>
+    {% endif %}
+{% endif %}

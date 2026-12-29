@@ -1,0 +1,2 @@
+{# `text` de un problema: HTML del editor visual o Markdown, que convierte problem.js. #}
+{% if problem.is_html %}<div class="prose">{{ text|safe }}</div>{% else %}<div class="prose" data-markdown>{{ text }}</div>{% endif %}

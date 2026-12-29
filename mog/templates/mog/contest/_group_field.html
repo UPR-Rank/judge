@@ -1,0 +1,6 @@
+{% load i18n %}
+<div class="field">
+    <label for="group-{{ key }}">{% trans 'Group' %}</label>
+    <input id="group-{{ key }}" name="{{ name|default:'group' }}" value="{{ value|default_if_none:'' }}" list="groups" maxlength="64" autocomplete="off">
+    <div class="help">{% trans 'If empty, the group of the contest is used' %}: {{ contest.group|default:'–' }}</div>
+</div>

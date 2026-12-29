@@ -1,0 +1,24 @@
+{# Filtros comunes: `action` y, dentro de un concurso, `contest` para elegir el problema de una lista. #}
+{% load i18n %}
+{% load filters %}
+<form action="{{ action }}" method="get" class="filters" role="search">
+    <input name="username" type="search" value="{{ query.username }}" placeholder="{% trans 'Username' %}" aria-label="{% trans 'Username' %}">
+    {% if contest %}
+        <select name="problem" aria-label="{% trans 'Problem' %}">
+            <option value="">{% trans 'All problems' %}</option>
+            {% for problem in contest.get_problems %}<option value="{{ problem.title }}" {% if query.problem == problem.title %}selected{% endif %}>{{ problem.full_title }}</option>{% endfor %}
+        </select>
+    {% else %}
+        <input name="problem" type="search" value="{{ query.problem }}" placeholder="{% trans 'Problem' %}" aria-label="{% trans 'Problem' %}">
+    {% endif %}
+    <select name="result" aria-label="{% trans 'Result' %}">
+        <option value="">{% trans 'All results' %}</option>
+        {% for result in results %}<option value="{{ result.id }}" {% if query.result|inteq:result.id %}selected{% endif %}>{{ result.name }}</option>{% endfor %}
+    </select>
+    <select name="language" aria-label="{% trans 'Language' %}">
+        <option value="">{% trans 'All languages' %}</option>
+        {% for language in languages %}<option value="{{ language }}" {% if query.language == language %}selected{% endif %}>{{ language }}</option>{% endfor %}
+    </select>
+    <button class="btn btn-soft">{% trans 'Filter' %}</button>
+    {% if query %}<a href="{{ action }}">{% trans 'Clear filters' %}</a>{% endif %}
+</form>

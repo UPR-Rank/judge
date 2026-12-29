@@ -80,7 +80,7 @@ class CreateCheckerView(View):
     def get(self, request, *args, **kwargs):
         if not user_is_admin(request.user):
             return HttpResponseForbidden()
-        return render(request, "mog/checker/create_checker.html")
+        return render(request, "mog/checker/create.html")
 
     @method_decorator(login_required)
     def post(self, request, *args, **kwargs):

@@ -1,108 +1,104 @@
-{% extends 'mog/base.html' %}
+{% extends 'mog/base_ui.html' %}
 
-{% load paginator %}
-{% load filters %}
-{% load security %}
 {% load i18n %}
+{% load security %}
+{% load filters %}
 
-{% block title %}Problems{% endblock %}
+{% block title %}{% trans 'Problems' %}{% endblock %}
 
 {% block content %}
+    <div class="with-aside">
+        <div class="min-w-0">
+            <h1 class="visually-hidden">{% trans 'Problems' %}</h1>
 
-    <div class="row">
-        <div class="col-md-12 text-center">
-            <h3 class="title">Problems</h3>
-        </div>
+            {% if user|can_see_tags and tags %}
+                <div class="topics" id="topics">
+                    <ul>
+                        {% for tag in tags %}
+                            <li>
+                                {% if query.tag == tag.name %}
+                                    <a href="{% querystring tag=None page=None %}" class="active" aria-current="true">{{ tag.name }} <span class="visually-hidden">({% trans 'remove filter' %})</span><span aria-hidden="true">×</span></a>
+                                {% else %}
+                                    <a href="{% querystring tag=tag.name page=None %}">{{ tag.name }} <span class="count">{{ tag.num_problems }}</span></a>
+                                {% endif %}
+                            </li>
+                        {% endfor %}
+                    </ul>
+                    <button type="button" class="link-btn" aria-expanded="false" aria-controls="topics" hidden>{% trans 'Show all' %}</button>
+                </div>
+            {% endif %}
 
-        <div class="col-md-12">
-            <form action="{% url 'mog:problems' %}" method="get" class="form-inline form-search pull-right">
-                <p>
-                    <input type="hidden" name="tag" value="{{ query.tag }}"/>
-                    <input class="form-control" name="q" type="text"
-                           placeholder="{% trans 'Search by name ...' %}" {% if query %}value="{{ query.q }}"{% endif %}/>
-                    <button type="submit" class="btn btn-default">{% trans 'Search' %}</button>
-                </p>
-            </form>
-        </div>
+            <div class="toolbar">
+                <form action="{% url 'mog:problems' %}" method="get" role="search" class="search">
+                    {% for key, value in query.items %}{% if key != 'q' %}<input type="hidden" name="{{ key }}" value="{{ value }}">{% endif %}{% endfor %}
+                    <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
+                    <input type="search" name="q" value="{{ query.q }}" placeholder="{% trans 'Search problems' %}" aria-label="{% trans 'Search problems' %}">
+                </form>
+                <div class="dropdown">
+                    <button type="button" class="icon-btn filled {% if query.sort %}on{% endif %}" data-bs-toggle="dropdown" aria-expanded="false" aria-label="{% trans 'Sort' %}" title="{% trans 'Sort' %}">
+                        <svg class="icon" aria-hidden="true"><use href="#i-sort"/></svg>
+                    </button>
+                    <ul class="dropdown-menu">
+                        <li><a class="dropdown-item {% if not query.sort %}active{% endif %}" href="{% querystring sort=None mode=None page=None %}">{% trans 'Most recent contest' %}</a></li>
+                        <li><a class="dropdown-item {% if query.sort and query.mode == 'asc' %}active{% endif %}" href="{% querystring sort='points' mode='asc' page=None %}">{% trans 'Points, low to high' %}</a></li>
+                        <li><a class="dropdown-item {% if query.sort and query.mode == 'desc' %}active{% endif %}" href="{% querystring sort='points' mode='desc' page=None %}">{% trans 'Points, high to low' %}</a></li>
+                    </ul>
+                </div>
+                {% if user.is_authenticated %}
+                    <div class="dropdown">
+                        <button type="button" class="icon-btn filled {% if query.status %}on{% endif %}" data-bs-toggle="dropdown" aria-expanded="false" aria-label="{% trans 'Filter by status' %}" title="{% trans 'Filter by status' %}">
+                            <svg class="icon" aria-hidden="true"><use href="#i-filter"/></svg>
+                        </button>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item {% if not query.status %}active{% endif %}" href="{% querystring status=None page=None %}">{% trans 'All' %}</a></li>
+                            <li><a class="dropdown-item {% if query.status == 'todo' %}active{% endif %}" href="{% querystring status='todo' page=None %}">{% trans 'To do' %}</a></li>
+                            <li><a class="dropdown-item {% if query.status == 'solved' %}active{% endif %}" href="{% querystring status='solved' page=None %}">{% trans 'Solved' %}</a></li>
+                            <li><a class="dropdown-item {% if query.status == 'attempted' %}active{% endif %}" href="{% querystring status='attempted' page=None %}">{% trans 'Attempted' %}</a></li>
+                        </ul>
+                    </div>
+                    <p class="progress-count">
+                        <svg class="ring" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8" pathLength="100"/><circle cx="10" cy="10" r="8" pathLength="100" stroke-dasharray="{{ num_solved|percent:num_visible }} 100"/></svg>
+                        {{ num_solved }}/{{ num_visible }} {% trans 'Solved' %}
+                    </p>
+                {% endif %}
+            </div>
 
-        <div class="col-md-12">
-            <table class="table table-bordered">
+            <table class="problems">
                 <thead>
                     <tr>
-                        <th class="cell-small center">{% trans 'Contest' %}</th>
-                        <th>{% trans 'Title' %}</th>
-                        <th class="cell-adjust-to-content center">
-                            <a href="{{ query|add_sort_query:'points' }}" class="no-underline ">
-                                {% if query.sort == 'points' and query.mode == 'asc'%}
-                                    <i class="glyphicon glyphicon-arrow-up"></i> {% trans 'Points' %}
-                                {% elif query.sort == 'points' and query.mode == 'desc'%}
-                                    <i class="glyphicon glyphicon-arrow-down"></i> {% trans 'Points' %}
-                                {% else %}
-                                    <i class="glyphicon glyphicon-sort"></i> {% trans 'Points' %}
-                                {% endif %}
-                            </a>
-                        </th>
-                        <th class="cell-medium center">
-                            <i class="glyphicon glyphicon-ok"></i>
-                            <i data-toggle="tooltip" class="glyphicon glyphicon-user" title="Number of users that have solved the problem"></i>
-                        </th>
+                        <th scope="col"><span class="visually-hidden">{% trans 'Status' %}</span></th>
+                        <th scope="col">{% trans 'Title' %}</th>
+                        <th scope="col" class="d-none d-md-table-cell">{% trans 'Contest' %}</th>
+                        <th scope="col" class="num">{% trans 'Acceptance' %}</th>
+                        <th scope="col" class="num">{% trans 'Points' %}</th>
                     </tr>
                 </thead>
-
                 <tbody>
                     {% for problem in problem_list %}
-                        {% with status=problem|user_problem_status:user %}
-                            {% if status == 'accepted' %}
-                                <tr style="background-color: #DFF0D8;">
-                                    {% elif status == 'attempted' %}
-                                <tr style="background-color: #F2DEDE;">
-                                    {% else %}
-                                <tr class="">
-                            {% endif %}
-                        {% endwith %}
-
-                        <td>
-                            <a data-toggle="tooltip" href="{% url 'mog:contest_problems' problem.contest_id %}" class="no-underline" title="{{ problem.contest.name }}">
-                                {{ problem.contest.code }}
-                            </a>
-                        </td>
-                        <td>
-                            <a href="{% url 'mog:problem' problem.id problem.slug %}" class="no-underline">
-                                {{ problem.letter }} - {{ problem.title }}
-                            </a>
-                            {% if not problem.contest.visible %}
-                                (Hidden)
-                            {% endif %}
-                            {% if user|can_see_tags %}
-                                <div class="pull-right">
-                                    {% for tag in problem.tags.all %}
-                                        <a class="problem-tag" href="?tag={{ tag.name }}">
-                                            <span class="label label-default">{{ tag.name|lower }}</span>
-                                        </a>
-                                    {% endfor %}
-                                </div>
-                            {% endif %}
-                        </td>
-                        <td class="text-center">{{ problem.points }}</td>
-                        <td class="text-center"> {{ problem.unique_users_solved }} </td>
-                        </tr>
-                    {% empty %}
                         <tr>
-                            <td colspan="7">No problems to show!</td>
+                            <td>{% include 'mog/problem/_status.html' with status=problem.user_status %}</td>
+                            <td class="name">
+                                <a href="{% url 'mog:problem' problem.id problem.slug %}">{{ problem.id }}. {{ problem.title }}</a>
+                                {% if not problem.contest.visible %}<span class="chip">{% trans 'Hidden' %}</span>{% endif %}
+                            </td>
+                            <td class="d-none d-md-table-cell"><a class="contest" href="{% url 'mog:contest_problems' problem.contest_id %}" title="{{ problem.contest.name }}">{{ problem.contest.code }}</a></td>
+                            <td class="num muted">{% if problem.acceptance is None %}<span aria-hidden="true">–</span><span class="visually-hidden">{% trans 'No submissions' %}</span>{% else %}{{ problem.acceptance|floatformat:1 }}%<span class="bar" style="--v: {{ problem.acceptance|floatformat:'0u' }}%"></span>{% endif %}</td>
+                            <td class="num">{{ problem.points }}</td>
                         </tr>
                     {% endfor %}
                 </tbody>
             </table>
+
+            {% if not problem_list %}
+                <div class="empty">
+                    <p>{% trans 'No problems to show!' %}</p>
+                    {% if query %}<a class="btn btn-soft" href="{% url 'mog:problems' %}">{% trans 'Clear filters' %}</a>{% endif %}
+                </div>
+            {% endif %}
+
+            {% include 'mog/includes/_pager.html' %}
         </div>
 
-        <div class="col-md-12">
-            <div class="text-center">
-                {% if query %}
-                    {{ page_obj|paginate:query }}
-                {% else %}
-                    {{ page_obj|paginate }}
-                {% endif %}
-            </div>
-        </div>
+        {% include 'mog/includes/_aside.html' %}
     </div>
 {% endblock %}

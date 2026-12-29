@@ -12,6 +12,7 @@ Two folders matter:
 import os
 import shutil
 import stat
+import subprocess
 
 from django.conf import settings
 
@@ -39,6 +40,11 @@ def create_submission_folder(submission) -> str:
     submission_folder = remove_submission_folder(submission)
     os.makedirs(submission_folder, exist_ok=True)
     return submission_folder
+
+
+def chown_folder(folder, user):
+    """Give a folder and everything in it to ``user``, without following links."""
+    subprocess.run(["chown", "-Rh", f"{user}:{user}", folder], check=True)
 
 
 def get_problem_folder(problem) -> str:

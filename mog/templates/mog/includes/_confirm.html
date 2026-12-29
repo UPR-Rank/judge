@@ -1,0 +1,16 @@
+{# Diálogo de confirmación. Parámetros: id, title, text, action, button; opcionales: danger, extra (plantilla con más campos), field y value (campo oculto), next (adonde vuelve). #}
+{% load i18n %}
+<dialog id="{{ id }}" class="dialog" aria-labelledby="{{ id }}-title">
+    <h2 id="{{ id }}-title">{{ title }}</h2>
+    <p>{{ text }}</p>
+    <form action="{{ action }}" method="post">
+        {% csrf_token %}
+        {% if field %}<input type="hidden" name="{{ field }}" value="{{ value }}">{% endif %}
+        {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+        {% if extra %}{% include extra %}{% endif %}
+        <div class="actions">
+            <button type="submit" class="btn btn-soft" formmethod="dialog" formnovalidate autofocus>{% trans 'Cancel' %}</button>
+            <button type="submit" class="btn {% if danger %}btn-danger{% else %}btn-cta{% endif %}">{{ button }}</button>
+        </div>
+    </form>
+</dialog>

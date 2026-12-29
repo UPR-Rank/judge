@@ -1,0 +1,40 @@
+{# Diálogo para editar una inscripción, de usuario o de equipo. #}
+{% load i18n %}
+<dialog id="edit-instance-{{ instance.id }}" class="dialog wide" aria-labelledby="edit-instance-{{ instance.id }}-title">
+    <h2 id="edit-instance-{{ instance.id }}-title">{% trans 'Edit' %} {% firstof instance.team.name instance.user.username %}</h2>
+    <form action="{% if instance.team %}{% url 'mog:api_instance_edit_team' instance.id %}{% else %}{% url 'mog:api_instance_edit_user' instance.id %}{% endif %}" method="post">
+        {% csrf_token %}
+        {% if instance.team %}
+            <div class="field">
+                <label for="description-{{ instance.id }}">{% trans 'Description' %}</label>
+                <textarea id="description-{{ instance.id }}" name="description" rows="3">{{ instance.team.description|default_if_none:'' }}</textarea>
+            </div>
+        {% endif %}
+        {% include 'mog/contest/_group_field.html' with key=instance.id value=instance.group name='group' %}
+        {% if instance.team %}
+            <div class="field">
+                <label for="institution-{{ instance.id }}">{% trans 'Institution' %}</label>
+                <select id="institution-{{ instance.id }}" name="institution" data-institutions>
+                    {# 0 no es ninguna institución: la vista la ignora. Con "" rechazaría todo el formulario. #}
+                    {% if instance.team.institution %}<option value="{{ instance.team.institution.id }}">{{ instance.team.institution.name }}</option>{% else %}<option value="0">-----</option>{% endif %}
+                </select>
+            </div>
+            <div class="field">
+                <input type="checkbox" name="edit-profile-institution" id="profiles-{{ instance.id }}"> <label for="profiles-{{ instance.id }}">{% trans 'Set this institution on every member too' %}</label>
+                <div class="help text-wa">{% trans 'This changes the profile of all the members of the team.' %}</div>
+            </div>
+        {% endif %}
+        <div class="field">
+            <input type="checkbox" name="description-only" id="description-only-{{ instance.id }}" {% if instance.render_team_description_only %}checked{% endif %}> <label for="description-only-{{ instance.id }}">{% trans 'Render team description only' %}</label>
+            <div class="help">{% trans 'Shows the team without its members; the description appears on hover.' %}</div>
+        </div>
+        <div class="field">
+            <input type="checkbox" name="is_active" id="active-{{ instance.id }}" {% if instance.is_active %}checked{% endif %}> <label for="active-{{ instance.id }}">{% trans 'Is active' %}</label>
+            <div class="help">{% trans 'Only active participants can submit.' %}</div>
+        </div>
+        <div class="actions">
+            <button type="submit" class="btn btn-soft" formmethod="dialog" formnovalidate>{% trans 'Cancel' %}</button>
+            <button type="submit" class="btn btn-cta">{% trans 'Save' %}</button>
+        </div>
+    </form>
+</dialog>

@@ -18,16 +18,11 @@ from django.urls import path, include
 from django.contrib import admin
 from django.conf import settings
 from django.conf.urls.static import static
-from django_registration.backends.activation.views import RegistrationView
 
-from mog.forms import MOGRegistrationFormWithTurnstile
+from mog.registration import register
 
 urlpatterns = [
-    path(
-        r"register/",
-        RegistrationView.as_view(form_class=MOGRegistrationFormWithTurnstile),
-        name="registration_register",
-    ),
+    path(r"register/", register, name="registration_register"),
     path(r"", include("judge.auth_urls")),
     path(r"", include("django_registration.backends.activation.urls")),
     path(r"", include("mog.urls")),

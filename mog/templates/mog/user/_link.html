@@ -1,7 +1,2 @@
 {% load filters %}
-
-{% if profile %}
-    <strong><a class="user" href="{% url 'mog:user' profile.user.id %}" style="color: {{ profile.rating|rating_color }};">{{ profile.user.username }}</a></strong>
-{% else %}
-    <strong><a class="user" href="{% url 'mog:user' user.id %}" style="color: {{ user|user_color }};">{{ user.username }}</a></strong>
-{% endif %}
+{% firstof profile.user.id user.id as uid %}<a class="user" href="{% url 'mog:user' uid %}">{% if profile %}{% firstof profile.rating|rating_color as color %}{% else %}{% firstof user|user_color as color %}{% endif %}{% if color != 'black' %}<i style="background: {{ color }}" aria-hidden="true"></i>{% endif %}{% if profile %}{{ profile.user.username }}{% else %}{{ user.username }}{% endif %}</a>

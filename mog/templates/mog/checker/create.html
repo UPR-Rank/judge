@@ -1,99 +1,46 @@
-{% extends 'mog/base.html' %}
+{# Crear un checker, desde un problema (`problem`) o desde la lista. #}
+{% extends 'mog/base_ui.html' %}
 
 {% load static %}
-{% load security %}
 {% load filters %}
+{% load i18n %}
 
-{% block title %}Create checker{% endblock %}
+{% block title %}{% trans 'Create checker' %}{% endblock %}
 
 {% block styles %}
-    <link href="{% static 'mog/plugins/codemirror/lib/codemirror.css' %}" rel="stylesheet"/>
-
-    {% with turl=user|theme_url %}
-        {% if turl %}
-            <link href="{% static turl %}" rel="stylesheet"/>
-        {% endif %}
-    {% endwith %}
-
-    <style>
-        .CodeMirror-scroll {
-            min-height: 250px;
-            max-height: 400px;
-        }
-    </style>
+    <link rel="stylesheet" href="{% static 'mog/plugins/codemirror/lib/codemirror.css' %}">
+    {% if user.profile.theme %}<link rel="stylesheet" href="{% static user|theme_url %}">{% endif %}
+    <link rel="stylesheet" href="{% static 'mog/css/code.css' %}">
 {% endblock %}
 
-{% block main %}
-    <div class="row">
-        <div class="col-md-12 text-center">
-            <h3 class="title margin-bottom-20">
-                Create checker
-                {% include 'mog/checker/_actions.html' with problem=problem %}
-            </h3>
+{% block content %}
+    {% if problem %}{% url 'mog:checker' problem.id as action %}{% url 'mog:problem_checker' problem.id as back %}{% else %}{% url 'mog:create_checker' as action %}{% url 'mog:view_checker' as back %}{% endif %}
+    <h1 class="page-title">{% trans 'Create checker' %}</h1>
+    {% include 'mog/checker/_actions.html' %}
+    <form action="{{ action }}" method="post" enctype="multipart/form-data" class="form-wide">
+        {% csrf_token %}
+        <div class="field"><label for="id_name">{% trans 'Name' %}</label><input id="id_name" name="name" required></div>
+        <div class="field"><label for="id_description">{% trans 'Description' %}</label><textarea id="id_description" name="description" rows="4" required></textarea></div>
+        <div class="field">
+            <label for="id_source">{% trans 'Source code' %}</label>
+            <textarea id="id_source" name="source" data-code="text/x-c++src" data-theme="{% firstof user.profile.theme 'upr' %}" aria-label="{% trans 'Source code' %}"></textarea>
         </div>
-
-        <form action="{% url 'mog:checker' problem.id %}" method="post">
-            {% csrf_token %}
-
-            <div class="col-md-12">
-                <div class="well bckg-white">
-                    <div class="row">
-                        <div class="col-md-12">
-                            <div class="form-group">
-                                <label for="id_name" class="">Name</label>
-                                <input name="name" class="form-control" placeholder="Name" required="" id="id_name">
-                            </div>
-                        </div>
-                        <div class="col-md-12">
-                            <div class="form-group">
-                                <label for="id_description" class="">Description</label>
-                                <textarea type="text" rows="4" cols="20" style="resize: vertical;" name="description" placeholder="Description" required="" class="form-control" id="id_description" ></textarea>
-                            </div>
-                        </div>
-                        <div class="col-md-12">
-                            <div class="form-group">
-                                <label for="id_source" class="">Source</label>
-                                <textarea name="source" class="" id="id_source" ></textarea>
-                            </div>
-                        </div>
-                        <div class="col-md-12">
-                            <div class="form-group">
-                                <input type="file" name="file" class="btn btn-default"/>
-                            </div>
-                        </div>
-                        <div class="col-md-12">
-                            <div class="form-group">
-                                <label for="id_backend" class="">Backend</label>
-                                <select name="backend" class="form-control" id="id_backend" >
-                                    <option value="testlib-0.9.42-SNAPSHOT.h">testlib.h (0.9.42-SNAPSHOT)</option>
-                                    <option value="testlib4j.jar">testlib4j.jar</option>
-                                </select>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <div class="col-md-12">
-                <div class="pull-right">
-                    <a type="button" class="btn btn-default"
-                       href="{% url 'mog:problem_checker' problem.id %}">Cancel</a>
-                    <button type="submit" class="btn btn-primary">Submit</button>
-                </div>
-            </div>
-
-        </form>
-    </div>
+        <div class="field"><label for="id_file">{% trans 'Or upload a file' %}</label><input id="id_file" type="file" name="file"></div>
+        <div class="field">
+            <label for="id_backend">Backend</label>
+            <select id="id_backend" name="backend">
+                <option value="testlib-0.9.42-SNAPSHOT.h">testlib.h (0.9.42-SNAPSHOT)</option>
+                <option value="testlib4j.jar">testlib4j.jar</option>
+            </select>
+        </div>
+        <div class="form-actions">
+            <a href="{{ back }}" class="btn btn-soft">{% trans 'Cancel' %}</a>
+            <button class="btn btn-cta">{% trans 'Create' %}</button>
+        </div>
+    </form>
 {% endblock %}
 
 {% block scripts %}
-    <script type="text/javascript" src="{% static 'mog/plugins/codemirror/lib/codemirror.js' %}"></script>
-    <script type="text/javascript" src="{% static 'mog/plugins/codemirror/mode/clike/clike.js' %}"></script>
-
-    <script>
-        const sourceArea = document.getElementById('id_source');
-        const codeMirror = CodeMirror.fromTextArea(sourceArea, {
-            lineNumbers: true, theme: '{{ user|theme_name }}'
-        });
-    </script>
+    {% include 'mog/includes/_codemirror.html' %}
+    <script src="{% static 'mog/js/code.js' %}"></script>
 {% endblock %}

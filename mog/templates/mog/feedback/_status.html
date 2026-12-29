@@ -1,0 +1,1 @@
+{% load i18n %}{% if status == 'open' %}{% trans 'Open' %}{% elif status == 'in_progress' %}{% trans 'In progress' %}{% elif status == 'closed' %}{% trans 'Closed' %}{% else %}{{ status }}{% endif %}

@@ -48,6 +48,7 @@ def five_top_rated_profiles():
     Get the top five users with the highest ratings. If the ratings are
     equal for two users, then the one with more score will be ranked
     first. See, the sorted_by_ratings method in the UserProfile model.
+    Administrators are left out.
 
     Uses cases
     ----------
@@ -72,7 +73,7 @@ def five_top_rated_profiles():
     - Invalidate when a submission is modified/removed to detect points
     changes.
     """
-    users = UserProfile.sorted_by_ratings().select_related("user")[:5]
+    users = UserProfile.sorted_by_ratings().exclude(role="admin")[:5]
     return list(users)
 
 

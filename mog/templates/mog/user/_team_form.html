@@ -1,0 +1,17 @@
+{# Campos de un equipo. `team` solo al editar. #}
+{% load i18n %}
+<div class="field">
+    <label for="name-{{ team.id }}">{% trans 'Name' %}</label>
+    <input id="name-{{ team.id }}" name="name" value="{{ team.name }}" maxlength="100" required>
+</div>
+<div class="field">
+    <label for="description-{{ team.id }}">{% trans 'Description' %}</label>
+    <textarea id="description-{{ team.id }}" name="description" rows="3">{{ team.description|default_if_none:'' }}</textarea>
+</div>
+<div class="field">
+    <label for="institution-{{ team.id }}">{% trans 'Institution' %}</label>
+    <select id="institution-{{ team.id }}" name="institution">
+        <option value="">-----</option>
+        {% for institution in institutions %}<option value="{{ institution.pk }}" {% if institution.pk == team.institution.pk %}selected{% endif %}>{{ institution }}</option>{% endfor %}
+    </select>
+</div>

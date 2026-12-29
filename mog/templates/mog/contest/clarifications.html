@@ -1,136 +1,61 @@
-{% extends 'mog/base.html' %}
+{% extends 'mog/contest/_base.html' %}
 
-{% load static %}
 {% load i18n %}
 {% load security %}
 {% load humanize %}
 
-{% block title %}{{ contest.name }} | {% trans 'Clarifications' %}{% endblock %}
+{% block tab_title %}{% trans 'Clarifications' %}{% endblock %}
 
-{% block left %}
-    {% include 'mog/contest/_left.html' with contest=contest clarifications_active='active' %}
-{% endblock %}
-
-{% block content %}
-    {% if user|can_edit_clarification:contest %}
-        <!-- Modals -->
-        {% for clarification in contest.clarifications.all %}
-            <div class="modal fade" id="edit-clarification-{{ clarification.pk }}" tabindex="-1" role="dialog"
-                 aria-labelledby="editClarificationLabel">
-                <div class="modal-dialog" role="document">
-                    <div class="modal-content">
-                        <div class="modal-header">
-                            <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span
-                                    aria-hidden="true">&times;</span></button>
-                            <h4 class="modal-title" id="editClarificationLabel">
-                                {% trans 'Edit Clarification' %}
-                            </h4>
-                        </div>
-                        <div class="modal-body">
-                            <form action="{% url 'mog:clarification_edit' clarification.pk %}" method="post">
-                                {% csrf_token %}
-                                {% include 'mog/includes/form.html' with form=clarification.formset %}
-                                <div class="text-center">
-                                    <button type="button" class="btn btn-default" data-dismiss="modal">Cancel</button>
-                                    <button type="submit" class="btn btn-primary">Edit</button>
-                                </div>
-                            </form>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        {% endfor %}
-        <!-- Modals -->
-    {% endif %}
-
-    <div class="row">
-        <div class="col-md-12">
-            <h3 class="title margin-bottom-20">
-                {% trans 'Clarifications' %}
-                {% include 'mog/contest/_actions.html' with contest=contest%}
-            </h3>
-        </div>
-
-        <div class="col-md-12 small">
-            <table class="table table-bordered" style="table-layout: fixed;">
-                <thead>
-                    <tr>
-                        <th class="col-sm-1 text-center">#</th>
-                        <th class="col-sm-1 text-center">{% trans 'When?' %}</th>
-                        <th class="col-sm-4 text-center">{% trans 'Question' %}</th>
-                        <th class="col-sm-4 text-center">{% trans 'Answer' %}</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for clarification in clarifications %}
-                        <tr>
-                            <td class="text-center">
-                                {% if user|can_edit_clarification:contest %}
-                                    <a href="#" style="text-decoration: none" data-toggle="modal"
-                                       data-target="#edit-clarification-{{ clarification.pk }}">
-                                {% endif %}
-                                {{ forloop.counter }}
-                                {% if user|can_edit_clarification:contest %}
-                                    <br>
-                                    {% if clarification.public %}
-                                        ({% trans 'public' %})
-                                    {% else %}
-                                        ({% trans 'private' %})
-                                    {% endif %}
-                                {% endif %}
-                                {% if user|can_edit_clarification:contest %}
-                                    </a>
-                                {% endif %}
-                            </td>
-                            <td class="text-center">
-                                {{ clarification.asked_date | naturaltime }}
-                            </td>
-                            <td style="word-wrap: break-word !important;">
-                                {% if clarification.problem %}
-                                    <b>{{ clarification.problem.full_title }}</b> <br>
-                                {% else %}
-                                    <b>General</b> <br>
-                                {% endif %}
-                                {{ clarification.question|linebreaks }}
-                            </td>
-                            <td>
-                                {{ clarification.answer|default_if_none:'-'|linebreaks }}
-                            </td>
-                        </tr>
-                    {% empty %}
-                        <tr>
-                            <td colspan="5">
-                                {% trans 'No clarifications yet!' %}
-                            </td>
-                        </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
-        </div>
-    </div>
-
-    {% if user|can_create_clarification:contest %}
-        <div class="row">
-            <div class="col-md-8">
-                <form action="{% url 'mog:clarification_create' %}" method="post">
-                    {% csrf_token %}
-                    {% include 'mog/includes/form.html' with form=form %}
-                    {% if user|can_edit_clarification:contest %}
-                        <div class="form-group">
-                            <label for="id_answer_0" class="">{% trans 'Answer' %}</label> ({% trans 'Optional' %})
-                            <textarea name="answer" cols="40" rows="5" class="form-control" placeholder="Answer" id="id_answer_0" spellcheck="false"></textarea>
-                        </div>
-                        <div class="form-group">
-                            <div class="checkbox margin-left-25">
-                                <input type="checkbox" name="public" id="id_public_0">
-                                <label for="id_public_0" class="">Public</label>
-                            </div>
+{% block tab %}
+    <h1 class="visually-hidden">{% trans 'Clarifications' %}</h1>
+    {% with can_edit=user|can_edit_clarification:contest %}
+        {% for clarification in clarifications %}
+            <article class="post">
+                <div class="page-head">
+                    <h2>{% if clarification.problem %}{{ clarification.problem.full_title }}{% else %}{% trans 'General' %}{% endif %}</h2>
+                    {% if can_edit %}
+                        <div class="page-actions">
+                            <span class="chip">{% if clarification.public %}{% trans 'public' %}{% else %}{% trans 'private' %}{% endif %}</span>
+                            <button type="button" class="btn btn-soft" data-dialog="clarification-{{ clarification.pk }}">{% trans 'Edit' %}</button>
                         </div>
                     {% endif %}
-                    <input type="hidden" value="{{ contest.pk }}" name="contest">
-                    <input type="submit" value="{% trans 'Send' %}" class="btn btn-primary pull-right">
-                </form>
-            </div>
-        </div>
-    {% endif %}
+                </div>
+                <small>{{ clarification.asked_date|naturaltime }}</small>
+                <div class="prose">{{ clarification.question|linebreaks }}</div>
+                {% if clarification.answer %}<div class="prose answer"><b>{% trans 'Answer' %}</b>{{ clarification.answer|linebreaks }}</div>{% else %}<p class="muted">{% trans 'Not answered yet.' %}</p>{% endif %}
+            </article>
+            {% if can_edit %}
+                <dialog id="clarification-{{ clarification.pk }}" class="dialog wide" aria-labelledby="clarification-{{ clarification.pk }}-title">
+                    <h2 id="clarification-{{ clarification.pk }}-title">{% trans 'Edit Clarification' %}</h2>
+                    <form action="{% url 'mog:clarification_edit' clarification.pk %}" method="post">
+                        {% csrf_token %}
+                        {% include 'mog/includes/_form_ui.html' with form=clarification.formset %}
+                        <div class="actions">
+                            <button type="submit" class="btn btn-soft" formmethod="dialog" formnovalidate>{% trans 'Cancel' %}</button>
+                            <button type="submit" class="btn btn-cta">{% trans 'Save' %}</button>
+                        </div>
+                    </form>
+                </dialog>
+            {% endif %}
+        {% empty %}
+            <p class="empty">{% trans 'No clarifications yet!' %}</p>
+        {% endfor %}
+
+        {% if user|can_create_clarification:contest %}
+            <h2 class="section-title">{% trans 'New clarification' %}</h2>
+            <form action="{% url 'mog:clarification_create' %}" method="post" class="form-narrow">
+                {% csrf_token %}
+                <input type="hidden" name="contest" value="{{ contest.pk }}">
+                {% include 'mog/includes/_form_ui.html' %}
+                {% if can_edit %}
+                    <div class="field">
+                        <label for="new-answer">{% trans 'Answer' %} ({% trans 'Optional' %})</label>
+                        <textarea name="answer" rows="4" id="new-answer"></textarea>
+                    </div>
+                    <div class="field"><input type="checkbox" name="public" id="new-public"> <label for="new-public">{% trans 'Visible to everyone' %}</label></div>
+                {% endif %}
+                <button class="btn btn-cta">{% trans 'Send' %}</button>
+            </form>
+        {% endif %}
+    {% endwith %}
 {% endblock %}

@@ -1,308 +1,89 @@
-{% extends 'mog/base.html' %}
-{% load static %}
+{% extends 'mog/contest/_base.html' %}
+
 {% load filters %}
-{% load humanize %}
 {% load i18n %}
 
-{% block title %}{{ contest.name }} | {% trans 'Standing' %}{% endblock %}
+{% block tab_title %}{% trans 'Standing' %}{% endblock %}
 
-{% block styles %}
-    <style>
-        .badge {
-            background-color: #337ab7;
-        }
-
-        table > thead > tr > th {
-            font-weight: 600;
-            font-size: 14px;
-            background-color: #F7F8F9;
-        }
-
-        table > thead > tr > th > a {
-            display: block;
-            padding: 10px;
-            text-decoration: none !important;
-        }
-
-        table > thead > tr > th > a:hover {
-            text-decoration: none !important;
-        }
-
-        table > thead > tr > th > a.black-text {
-            color: #000000 !important;
-        }
-
-        table > thead > tr > th:nth-child(1),
-        table > thead > tr > th:nth-child(2),
-        table > thead > tr > th:nth-child(3),
-        table > thead > tr > th:nth-child(4)
-        {
-            padding: 18px 8px !important;
-        }
-
-        .death-time, .frozen-time {
-            font-weight: 600;
-            -webkit-animation: 1s cubic-bezier(0.4, 0, 1, 1) animation-scale;
-            animation: 1s cubic-bezier(0.4, 0, 1, 1) animation-scale;
-            animation-iteration-count: infinite;
-            display: inline-block;
-            margin-left: 10px;
-        }
-        .death-time {
-            color: #c00;
-        }
-        .frozen-time {
-            color: #1c42fd;
-        }
-        @-webkit-keyframes animation-scale {
-            0% { transform: scale(1.0); }
-            48% { transform: scale(1.05); }
-            50% { transform: scale(1.1); }
-            52% { transform: scale(1.05); }
-            100% { transform: scale(1.0); }
-        }
-        @keyframes animation-scale {
-            0% { transform: scale(1.0); }
-            48% { transform: scale(1.05); }
-            50% { transform: scale(1.1); }
-            52% { transform: scale(1.05); }
-            100% { transform: scale(1.0); }
-        }
-    </style>
-{% endblock %}
-
-{% block main %}
-    <div class="row">
-        <div class="col-md-12 text-center">
-            <h3 class="title"><a href="{% url 'mog:contest_problems' contest.pk %}">{{ contest.name }}</a></h3>
-            {% if user_instance %}
-                {% if user_instance.is_running %}
-                    <h5 class="title">
-                        <span class="time-update" data-enabled="on" data-delta="+1" data-upper="{{ contest.duration.total_seconds }}">{{ user_instance.relative_time|format_seconds }}</span>
-                        /
-                        -<span class="time-update" data-enabled="on" data-delta="-1">{{ user_instance.remaining_time|format_seconds }}</span>
-                        {% if contest.is_death_time %}
-                            <span class="death-time">{% trans 'Death time' %}</span>
-                        {% elif contest.is_frozen_time %}
-                            <span class="frozen-time">{% trans 'Frozen time' %}</span>
-                        {% endif %}
-                    </h5>
-                    {% if not user_instance.real %}
-                        <h5>(virtual)</h5>
-                    {% endif %}
-                {% elif contest.is_past and contest.needs_unfreeze %}
-                    <h5>{% trans 'Ended (Frozen)' %}</h5>
-                {% elif contest.is_past %}
-                    <h5>{% trans 'Ended' %}</h5>
-                {% endif %}
-            {% else %}
-                {% if contest.is_running %}
-                    <h5 class="title">
-                        <span class="time-update" data-enabled="on" data-delta="+1" data-upper="{{ contest.duration.total_seconds }}">{{ contest.relative_time|format_seconds }}</span>
-                        /
-                        -<span class="time-update" data-enabled="on" data-delta="-1">{{ contest.remaining_time|format_seconds }}</span>
-                        {% if contest.is_death_time %}
-                            <span class="death-time">{% trans 'Death time' %}</span>
-                        {% elif contest.is_frozen_time %}
-                            <span class="frozen-time">{% trans 'Frozen time' %}</span>
-                        {% endif %}
-                    </h5>
-                {% elif contest.is_past and contest.needs_unfreeze %}
-                    <h5>{% trans 'Ended (Frozen)' %}</h5>
-                {% elif contest.is_past %}
-                    <h5>{% trans 'Ended' %}</h5>
-                {% endif %}
+{% block tab %}
+    <h1 class="visually-hidden">{% trans 'Standing' %}</h1>
+    {% if group_names|length > 1 or show_virtual_checkbox %}
+        <form action="{% url 'mog:contest_standing' contest.pk %}" method="get" class="filters">
+            {% if group_names|length > 1 %}
+                <select name="group" aria-label="{% trans 'Group' %}" data-autosubmit>
+                    <option value="<all>" {% if group_in_ranking == '<all>' %}selected{% endif %}>{% trans 'Show all groups' %}</option>
+                    <option value="<one>" {% if group_in_ranking == '<one>' %}selected{% endif %}>{% trans 'Show all in one group' %}</option>
+                    {% for name in group_names %}{% if name %}<option value="{{ name }}" {% if name == group_in_ranking %}selected{% endif %}>{{ name }}</option>{% endif %}{% endfor %}
+                </select>
             {% endif %}
+            {% if show_virtual_checkbox %}
+                <label><input type="checkbox" name="show_virtual" data-autosubmit {% if show_virtual %}checked{% endif %}> {% trans 'Show virtual participation' %} (~)</label>
+            {% endif %}
+            <noscript><button class="btn btn-soft">{% trans 'Filter' %}</button></noscript>
+        </form>
+    {% endif %}
 
-        </div>
-        <br/>
-        <br/>
-        <br/>
-        <br/>
-        <div class="row">
-        <div class="col-md-12">
-            <div class="pull-right">
-                <div class="row">
-                    {% include 'mog/contest/_legend.html' with cell_type='contest-solved-first-legend' cell_name='Group solved first' %}
-                </div>
+    {% for ranking in ranking_groups %}
+        {% if group_names|length > 1 %}
+            <div class="page-head">
+                <h2 class="section-title">{{ ranking.group|default_if_none:'' }}</h2>
+                <p class="muted">{{ ranking.instances }} {% trans 'participants' %} · {{ ranking.solved }} {% trans 'Solved' %} · {{ ranking.penalty }} {% trans 'Penalty' %}</p>
             </div>
-            <div class="pull-right">
-                <div class="row">
-                    {% include 'mog/contest/_legend.html' with cell_type='problem-solved-first-legend' cell_name='Solved first' %}
-                </div>
-            </div>
-            <div class="pull-right">
-                <div class="row">
-                    {% include 'mog/contest/_legend.html' with cell_type='problem-solved-legend' cell_name='Solved' %}
-                </div>
-            </div>
-            <div class="pull-right">
-                <div class="row">
-                    {% include 'mog/contest/_legend.html' with cell_type='problem-failed-legend' cell_name='Tried, incorrect' %}
-                </div>
-            </div>
-            <div class="pull-right">
-                <div class="row">
-                    {% include 'mog/contest/_legend.html' with cell_type='problem-pending-legend' cell_name='Tried, pending' %}
-                </div>
-            </div>
-            <div class="pull-left">
-                <form action="{% url 'mog:contest_standing' contest.pk %}" method="GET">
-                    <!-- Group -->
-                    {% if group_names|length > 1 %}
-                        <div>
-                            <label for="group sr-only">
-                                {% trans 'Group' %}
-                            </label>
-
-                            <select id="group" name="group" onchange="$(this).closest('form').submit();">
-                                <option value="<all>" {% if group_in_ranking == '<all>' %}selected{% endif %}>{% trans 'Show all groups' %}</option>
-                                <option value="<one>" {% if group_in_ranking == '<one>' %}selected{% endif %}>{% trans 'Show all in one group' %}</option>
-                                {% for name in group_names %}
-                                    {% if name %}
-                                        <option value="{{ name }}" {% if name == group_in_ranking %}selected{% endif %}>
-                                            - {{ name }}
-                                        </option>
-                                    {% endif %}
-                                {% endfor %}
-                            </select>
-                        </div>
-                    {% endif %}
-                    <!-- Show Virtual -->
-                    {% if show_virtual_checkbox %}
-                        <div class="">
-                            <input id="show_virtual" type="checkbox" name="show_virtual"
-                                   onclick="$(this).closest('form').submit();" {% if show_virtual %}checked="checked"{% endif %}>
-
-                            <label for="show_virtual">
-                                {% trans 'Show virtual participation' %} (~)
-                            </label>
-                        </div>
-                    {% endif %}
-                </form>
-            </div>
-        </div>
-        </div>
-        {% for ranking in ranking_groups %}
-            <div class="row">
-            <div class="col-md-12">
-                <table class="table table-bordered">
+        {% endif %}
+        {% if ranking.instance_results %}
+            <div class="table-wrap" tabindex="0" role="region" aria-label="{% trans 'Standing' %} {{ ranking.group|default_if_none:'' }}">
+                <table class="data standing">
                     <thead>
-                        {% if group_names|length > 1 %}
-                            <tr>
-                                <th colspan="{{ ranking.problems|length|add:4 }}" style="padding: 2px !important;">
-                                    {{ ranking.group|default_if_none:'' }}
-                                    <span class="pull-right">
-                                        <span class="badge badge-info"><i class="glyphicon glyphicon-ok"></i> {{ ranking.solved }}</span>
-                                        <span class="badge badge-info"><i class="glyphicon glyphicon-user"></i> {{ ranking.instances }}</span>
-                                        <span class="badge badge-info"><i class="glyphicon glyphicon-time"></i> {{ ranking.penalty }}</span>
-                                    </span>
-                                </th>
-                            </tr>
-                        {% endif %}
                         <tr>
-                            <th class="cell-small">{% trans 'Rank' %}</th>
-                            <th>{% trans 'Contestant' %} / {% trans 'Team' %}</th>
-                            <th class="text-center cell-small">{% trans 'Solved' %}</th>
-                            <th class="text-center cell-small">{% trans 'Penalty' %}</th>
+                            <th scope="col" class="num">{% trans 'Rank' %}</th>
+                            <th scope="col">{% trans 'Contestant' %}</th>
+                            <th scope="col" class="num">{% trans 'Solved' %}</th>
+                            <th scope="col" class="num">{% trans 'Penalty' %}</th>
                             {% for problem in ranking.problems %}
-                                <th class="text-center cell-medium">
-                                    <a data-toggle="tooltip" href="{% url 'mog:problem' problem.id problem.slug %}" title="{{ problem.title }}"
-                                       {% if problem.balloon and problem.balloon.0 == '#' %}
-                                           style="color: {{ problem.letter_color }}; background: no-repeat center/25px url('data:image/svg+xml;utf8,<svg xmlns=&quot;http://www.w3.org/2000/svg&quot; viewBox=&quot;0 0 17.5 20.2&quot;><path fill=&quot; {{ problem.balloon|urlencode }} &quot; d=&quot;M17.5 8.3c0 6-8.7 11.8-8.7 11.8S0 14.3 0 8.3C0 3.7 3.9 0 8.7 0S17.5 3.7 17.5 8.3z&quot;/></svg>');"
-                                       {% endif %}
-                                    >
-                                        {{ problem.letter }}
-                                    </a>
-                                </th>
+                                <th scope="col" class="cell"><a href="{% url 'mog:problem' problem.id problem.slug %}" title="{{ problem.title }}">{% include 'mog/contest/_letter.html' %}<span class="visually-hidden"> {{ problem.title }}</span></a></th>
                             {% endfor %}
                         </tr>
                     </thead>
                     <tbody>
                         {% for instance_result in ranking.instance_results %}
-                            {% with instance=instance_result.instance %}
-                                {% if user_instance == instance %}
-                                    <tr class="standing-row standing-row-selected">
-                                {% else %}
-                                    <tr class="standing-row">
-                                {% endif %}
-                                    <td class="text-center">{{ instance_result.rank }}</td>
-                                    <td>
-                                        {% with institution=instance.institution %}
-                                            <div style="min-height: 45px;">
-                                                {% if not instance.real %}
-                                                    (~)
-                                                {% endif %}
-                                                {% if institution %}
-                                                    <img alt="" src="{{ institution.country.flag }}" width="20px"/>
-                                                {% endif %}
-                                                {% if instance.team %}
-                                                    {% include 'mog/team/_link.html' with contest=contest team=instance.team render_team_description_only=instance.render_team_description_only %}
-                                                {% else %}
-                                                    {% include 'mog/user/_link.html' with user=instance.user %}
-                                                {% endif %}
-                                                {% if institution %}
-                                                    <div>
-                                                        <small>{{ institution.name }}</small>
-                                                    </div>
-                                                {% endif %}
-                                            </div>
-                                        {% endwith %}
-                                    </td>
-
-                                    <td class="text-center">{{ instance_result.solved }}</td>
-
-                                    <td class="text-center">
-                                        {{ instance_result.penalty }}
-                                    </td>
-
-                                    {% for problem_result in instance_result.problem_results %}
-                                        {% if problem_result.accepted %}
-                                            {% if problem_result.first_all %}
-                                                <td class="text-center contest-solved-first">
-                                            {% elif problem_result.first %}
-                                                <td class="text-center problem-solved-first">
-                                            {% else %}
-                                                <td class="text-center problem-solved">
-                                            {% endif %}
+                            {% with instance=instance_result.instance institution=instance_result.instance.institution %}
+                                <tr {% if user_instance == instance %}class="mine"{% endif %}>
+                                    <td class="num">{{ instance_result.rank }}</td>
+                                    <th scope="row">
+                                        {% if not instance.real %}<span title="{% trans 'Virtual' %}">~</span>{% endif %}
+                                        {% if institution.country.flag %}<img src="{{ institution.country.flag }}" alt="{{ institution.country.name }}" width="20">{% endif %}
+                                        {% if instance.team %}
+                                            {% include 'mog/team/_link.html' with team=instance.team render_team_description_only=instance.render_team_description_only %}
                                         {% else %}
-                                            {% if problem_result.pending > 0 %}
-                                                <td class="text-center problem-pending">
-                                            {% elif problem_result.attempts > 0 %}
-                                                <td class="text-center problem-failed">
-                                            {% else %}
-                                                <td class="text-center">
-                                            {% endif %}
+                                            {% include 'mog/user/_link.html' with user=instance.user %}
                                         {% endif %}
-                                                {% if problem_result.accepted %}
-                                                    <div>
-                                                        {{ problem_result.acc_delta|format_minutes }}
-                                                    </div>
-                                                {% endif %}
-                                                {% if problem_result.attempts > 0 %}
-                                                    <small>(-{{ problem_result.attempts }})</small>
-                                                {% endif %}
-                                                {% if not problem_result.accepted %}
-                                                    {% if problem_result.pending > 0 %}
-                                                        <small>(+{{ problem_result.pending }})</small>
-                                                    {% endif %}
-                                                {% endif %}
-                                            </td>
+                                        {% if institution %}<small>{{ institution.name }}</small>{% endif %}
+                                    </th>
+                                    <td class="num"><b>{{ instance_result.solved }}</b></td>
+                                    <td class="num">{{ instance_result.penalty }}</td>
+                                    {% for result in instance_result.problem_results %}
+                                        <td class="cell {% if result.accepted %}{% if result.first_all %}r-first-all{% elif result.first %}r-first{% else %}r-ac{% endif %}{% elif result.pending > 0 %}r-pending{% elif result.attempts > 0 %}r-wa{% endif %}">
+                                            {% if result.accepted %}<b>{{ result.acc_delta|format_minutes }}{% if result.first_all or result.first %} ★{% endif %}</b>{% endif %}
+                                            {% if result.attempts > 0 %}<small>−{{ result.attempts }}</small>{% endif %}
+                                            {% if not result.accepted and result.pending > 0 %}<small>+{{ result.pending }} ?</small>{% endif %}
+                                        </td>
                                     {% endfor %}
                                 </tr>
                             {% endwith %}
-                        {% empty %}
-                            <tr>
-                                <td colspan="{{ ranking.problems|length|add:4 }}">
-                                    {% trans 'No one registered for this contest!' %}
-                                </td>
-                            </tr>
                         {% endfor %}
                     </tbody>
                 </table>
             </div>
-            </div>
-        {% endfor %}
+        {% else %}
+            <p class="empty">{% trans 'No one registered for this contest!' %}</p>
+        {% endif %}
+    {% endfor %}
 
-    </div>
+    <ul class="legend muted">
+        <li><span class="cell r-first-all">★</span> {% trans 'First of all to solve it' %}</li>
+        <li><span class="cell r-first">★</span> {% trans 'First of the group' %}</li>
+        <li><span class="cell r-ac">01:23</span> {% trans 'Solved' %}</li>
+        <li><span class="cell r-wa">−2</span> {% trans 'Failed attempts' %}</li>
+        <li><span class="cell r-pending">+1 ?</span> {% trans 'Waiting for the result' %}</li>
+    </ul>
 {% endblock %}

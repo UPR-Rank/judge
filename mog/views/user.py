@@ -8,7 +8,7 @@ from django.shortcuts import render, get_object_or_404, redirect
 from django.utils.decorators import method_decorator
 from django.views import View, generic
 
-from api.models import User, UserProfile, Division, Institution
+from api.models import Division, Institution, Problem, User, UserProfile
 from mog.decorators import public_actions_required
 from mog.forms import UserProfileForm, UserForm
 from mog.gating import user_is_admin
@@ -21,7 +21,8 @@ class UserListView(generic.ListView):
     paginate_by = 30
 
     def get_queryset(self):
-        result = UserProfile.sorted_by_ratings()
+        # Administrators run the site, they do not compete.
+        result = UserProfile.sorted_by_ratings().exclude(role="admin")
         if "q" in self.request.GET:
             result = result.filter(
                 Q(user__username__icontains=self.request.GET["q"])
@@ -52,7 +53,17 @@ def user_profile(request, user_id):
         {
             "user_in_profile": user_in_profile,
             "ratings": user_in_profile.profile.get_ratings(),
-            "divisions": Division.objects.order_by("rating").all(),
+            "divisions": list(Division.objects.values("title", "color", "rating")),
+            # Same rule as UserProfile.solved_problems: frozen results stay secret.
+            "solved": Problem.objects.filter(
+                contest__visible=True,
+                submissions__user=user_in_profile,
+                submissions__result__name__iexact="accepted",
+                submissions__hidden=False,
+                submissions__status="normal",
+            )
+            .distinct()
+            .order_by("title"),
         },
     )
 
